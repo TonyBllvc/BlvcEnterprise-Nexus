@@ -1,0 +1,403 @@
+{
+  "package": "BlvcEnterprise Nexus v2.2 documentation baseline",
+  "created_on": "2026-12-03",
+  "application_code_included": false,
+  "notification_audio": "Original synthetic WAV prototypes",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1913,
+      "sha256": "9466af5c9135cfba946c44d50728264fc0d76908ef0497ed26c715f32a43275e"
+    },
+    {
+      "path": "apps/web/public/brand/blvc_scope_brand/.gitkeep",
+      "bytes": 50,
+      "sha256": "363c53b5ff7d25b6b5cebc6399eb1826b9786324c75ad5083d33bd4874421f54"
+    },
+    {
+      "path": "apps/web/public/brand/blvc_trader_brand/.gitkeep",
+      "bytes": 50,
+      "sha256": "363c53b5ff7d25b6b5cebc6399eb1826b9786324c75ad5083d33bd4874421f54"
+    },
+    {
+      "path": "apps/web/public/brand/blvc_vision_brand/.gitkeep",
+      "bytes": 50,
+      "sha256": "363c53b5ff7d25b6b5cebc6399eb1826b9786324c75ad5083d33bd4874421f54"
+    },
+    {
+      "path": "apps/web/public/brand/custom_icons/.gitkeep",
+      "bytes": 50,
+      "sha256": "363c53b5ff7d25b6b5cebc6399eb1826b9786324c75ad5083d33bd4874421f54"
+    },
+    {
+      "path": "apps/web/public/brand/favicon/.gitkeep",
+      "bytes": 50,
+      "sha256": "363c53b5ff7d25b6b5cebc6399eb1826b9786324c75ad5083d33bd4874421f54"
+    },
+    {
+      "path": "apps/web/public/brand/general_brand/.gitkeep",
+      "bytes": 50,
+      "sha256": "363c53b5ff7d25b6b5cebc6399eb1826b9786324c75ad5083d33bd4874421f54"
+    },
+    {
+      "path": "apps/web/public/brand/soul_04_brand/.gitkeep",
+      "bytes": 50,
+      "sha256": "363c53b5ff7d25b6b5cebc6399eb1826b9786324c75ad5083d33bd4874421f54"
+    },
+    {
+      "path": "apps/web/public/brand/soul_05_brand/.gitkeep",
+      "bytes": 50,
+      "sha256": "363c53b5ff7d25b6b5cebc6399eb1826b9786324c75ad5083d33bd4874421f54"
+    },
+    {
+      "path": "assets/notification-sounds/README.md",
+      "bytes": 1139,
+      "sha256": "23ea7cc9fd6828e7737184104202537292f8b20a9824d463b29f0ca30bec711b"
+    },
+    {
+      "path": "assets/notification-sounds/complete.wav",
+      "bytes": 49436,
+      "sha256": "01ccacb7123bd3901dee9c6c89190125ec4ff7ccdcf2bd9a7e02df4f25866d84"
+    },
+    {
+      "path": "assets/notification-sounds/critical.wav",
+      "bytes": 54728,
+      "sha256": "121c15ea0537bdc9723bbe51dc293c7fad7f7d83873448041be7e4368db53448"
+    },
+    {
+      "path": "assets/notification-sounds/error.wav",
+      "bytes": 40616,
+      "sha256": "679b7293122b950e9ffe9753b993801224ea679f34c24271068b7265744aa933"
+    },
+    {
+      "path": "assets/notification-sounds/info.wav",
+      "bytes": 22094,
+      "sha256": "f043dcc4e1a5faeafe972cb6a045681243066778a8287cab6e9a5aead23285e3"
+    },
+    {
+      "path": "assets/notification-sounds/pending.wav",
+      "bytes": 22094,
+      "sha256": "d9fbbe43063da3245376f286e315cc20d1459e551760ee9aea1a506e375e9c14"
+    },
+    {
+      "path": "assets/notification-sounds/recovery.wav",
+      "bytes": 51200,
+      "sha256": "725419ed0282dccff27f283882ebbf6885bd5f2cd08b830932fbf502ef0bec87"
+    },
+    {
+      "path": "assets/notification-sounds/success.wav",
+      "bytes": 35324,
+      "sha256": "ad3f6112e2de4e1f217be2187d30b5b6c501879d64eef0b3c784dde65ae14bdd"
+    },
+    {
+      "path": "assets/notification-sounds/warning.wav",
+      "bytes": 37088,
+      "sha256": "3bb8fe9f939350cbb0994d69d6a4beabba819803ef3778a6f0da1d3dbe4f76f2"
+    },
+    {
+      "path": "docs/01_PRD.md",
+      "bytes": 7120,
+      "sha256": "55f276698a6c5b061da9033cdc9e3c34e849c0da01c174143a022fdf5524d451"
+    },
+    {
+      "path": "docs/02_DESIGN.md",
+      "bytes": 3038,
+      "sha256": "3de318cccc67143ab75b53ca767c517664d1d7a563278ec204ff665eae47fa4b"
+    },
+    {
+      "path": "docs/03_ARCHITECTURE.md",
+      "bytes": 5543,
+      "sha256": "145e26b5ff730b864d5d25482cb1bced8bd65f88b6fcee00fc1bc87db2ce5770"
+    },
+    {
+      "path": "docs/04_DATABASE.md",
+      "bytes": 3748,
+      "sha256": "e9254384be434c79066bbc04f65796296d211f33fba49ed28becd613ec128c64"
+    },
+    {
+      "path": "docs/05_API.md",
+      "bytes": 2952,
+      "sha256": "d023f78a4a3e30c1c06d62e151656a9a9a27104e106338a9219c96106659a88f"
+    },
+    {
+      "path": "docs/06_AGENTS.md",
+      "bytes": 5976,
+      "sha256": "56cdacbf7c5e9d20364e67ea355ccbeac094b0edef3cf3a6f1fb84bf287c6532"
+    },
+    {
+      "path": "docs/07_README.md",
+      "bytes": 4030,
+      "sha256": "9d7f4f8864d5da0ae4017dfdf4c561ad2540cbcc561b7cda6be268ac1f6623be"
+    },
+    {
+      "path": "docs/08_PROJECT_IMPLEMENTATION.md",
+      "bytes": 1028,
+      "sha256": "2da51de5953ed3a8f03a70a0e4620bed634974ed84861a5b509877d02c8677c8"
+    },
+    {
+      "path": "docs/09_SETUP.md",
+      "bytes": 3094,
+      "sha256": "6c32154c91b3159e132efbb6aec84955f581bbc90534c46a6fdf74bd4789041f"
+    },
+    {
+      "path": "docs/10_FEATURE_DEVELOPMENT.md",
+      "bytes": 5070,
+      "sha256": "85473514a4b28710ee38c991e9d3ea4646de1db4dc21c4754dee69d5782b73a6"
+    },
+    {
+      "path": "docs/11_AUTHENTICATION_SECURITY.md",
+      "bytes": 2551,
+      "sha256": "b86e9fdac8fc001542a175f69b1046ebaa6410a46629319fd10fa26e5ed609d3"
+    },
+    {
+      "path": "docs/12_MCP_CONNECTION.md",
+      "bytes": 975,
+      "sha256": "6f87b47cc7b5f3d3182e8a3da1876b4c51e84f2bf8de846b5263af6adb2a4ed4"
+    },
+    {
+      "path": "docs/13_INTEGRATIONS.md",
+      "bytes": 2232,
+      "sha256": "3af5edc2651ef7d9892f9667a3c2b588ccab0ad1b691cc81ae2c4dd1ef75dd54"
+    },
+    {
+      "path": "docs/14_TESTING_QA.md",
+      "bytes": 2388,
+      "sha256": "91246b99176816590dc13e2e692be412662a83e3cd7145093355dcf1ca599bad"
+    },
+    {
+      "path": "docs/15_DEBUGGING.md",
+      "bytes": 1419,
+      "sha256": "dbc7ef4484bb36268272e243a25d301cbd186924c6df38e2f0d01db4bc666e3a"
+    },
+    {
+      "path": "docs/CHATGPT_PROJECT_WORKFLOW.md",
+      "bytes": 2148,
+      "sha256": "a042a35be3222061db79809e76bf79057018b2900d6d9bede805dfe8841207c6"
+    },
+    {
+      "path": "docs/design/BLVC_CHARTS.md",
+      "bytes": 2145,
+      "sha256": "1cd5d6a6d808dfbe9630d65e4378b617a3db73bfeb686ac1d7bc3eaa1caa434b"
+    },
+    {
+      "path": "docs/design/BLVC_MOTION.md",
+      "bytes": 832,
+      "sha256": "5d8fe5980c7880c98a7b640696069637b2f6f136ffce36243d6b77d160b27274"
+    },
+    {
+      "path": "docs/design/BLVC_UI_COMPONENTS.md",
+      "bytes": 2054,
+      "sha256": "fc93693d1c9d515df24a12a837cf7c815a0ff2b85d8a6fb4a2ca49c72ada6a9d"
+    },
+    {
+      "path": "docs/design/BRAND_ASSET_MANIFEST.md",
+      "bytes": 1206,
+      "sha256": "900c8a471b4020f153c87496b07d28247e7404c97dcae75826229405b7e65845"
+    },
+    {
+      "path": "docs/design/BRAND_GUIDELINES.md",
+      "bytes": 1204,
+      "sha256": "a2d5d3b1a79874910a53fcea5c31621ae252349a580317a88614624ca89bcdfd"
+    },
+    {
+      "path": "docs/design/HELP_MANUAL_AND_DYNAMIC_FAQ.md",
+      "bytes": 1660,
+      "sha256": "254a5fd155c406e936031cb4c73a718278f31d373523b3e57b413dfa2a9c10bc"
+    },
+    {
+      "path": "docs/design/LAYOUT_AND_NAVIGATION.md",
+      "bytes": 1807,
+      "sha256": "f78101111cae2f308d5c367b96b7e6db881b191bb5ebbfb6a893b26ce3b1fe00"
+    },
+    {
+      "path": "docs/design/SOUND_AND_NOTIFICATION_DESIGN.md",
+      "bytes": 3186,
+      "sha256": "51b50796d4adeaef2143039b5e7012d028323059672dff423be7948247ac00f0"
+    },
+    {
+      "path": "docs/design/THEME_AND_BRANDING_CONFIGURATION.md",
+      "bytes": 1845,
+      "sha256": "a82747d7d0b0142bac8269790467230bf269881d97bc206a0a05395219c457df"
+    },
+    {
+      "path": "docs/implementation/API_REFERENCE.md",
+      "bytes": 385,
+      "sha256": "7f565e882f60f876be95bb6760138d47fff7f1e6ad2564f9bca30a11b9da6769"
+    },
+    {
+      "path": "docs/implementation/BACKEND_MODULE_MAP.md",
+      "bytes": 468,
+      "sha256": "ffecad40e67239c6c880cf8da2728a653b041c3c2f2b339d8e4ee2df01d087a9"
+    },
+    {
+      "path": "docs/implementation/DATABASE_REFERENCE.md",
+      "bytes": 436,
+      "sha256": "597d099a955dbb4f4d4a148b2eb82059338c3cd2d272f4bc07c9974cafc30a3d"
+    },
+    {
+      "path": "docs/implementation/DEPENDENCY_REGISTER.md",
+      "bytes": 534,
+      "sha256": "22173a05140562a11f27d0faf887ad6c50c77a198583ec6d9e7088ce4ef1640b"
+    },
+    {
+      "path": "docs/implementation/FRONTEND_MODULE_MAP.md",
+      "bytes": 421,
+      "sha256": "2924e3ec835cdebfe18e5c56747f941bad77fc310d32ff459a518fb30b7eea3e"
+    },
+    {
+      "path": "docs/implementation/VERIFIED_RUNBOOK.md",
+      "bytes": 456,
+      "sha256": "c76e5fd84ff0f1ff05db3c3cb4d36c9e443984494eca623c2db146e2669e6622"
+    },
+    {
+      "path": "docs/intelligence/BETTING_MARKETS_AND_RISK.md",
+      "bytes": 1716,
+      "sha256": "835e558b5674aa6c07d7205fae2347bfbb762a000ad5253b1348915b802f4b9d"
+    },
+    {
+      "path": "docs/intelligence/CONTINUOUS_LEARNING.md",
+      "bytes": 1561,
+      "sha256": "94a815d3d59c893da29ace7593bef8014b660570591f6ec6048f14896f9e2a8a"
+    },
+    {
+      "path": "docs/intelligence/COURTVISION_ARCHITECTURE.md",
+      "bytes": 2215,
+      "sha256": "7049cea76cd82e304e69151b7d84cf33020ce085ac2aca2b451a81c4bf3f51d1"
+    },
+    {
+      "path": "docs/intelligence/DATA_CONTRACTS_AND_INGESTION.md",
+      "bytes": 2309,
+      "sha256": "2799e9baef3858f4c52eb977039a507ce092e6e1779c39e0b64016c7564de2b8"
+    },
+    {
+      "path": "docs/intelligence/JSON_CONTRACT_EXAMPLES.md",
+      "bytes": 8352,
+      "sha256": "b106e1ce42cfbe05a5f2a226bbf1f206b0f5fdaa5ddd810b52fdf7de4c9f1ccf"
+    },
+    {
+      "path": "docs/intelligence/LOCAL_LLM_AND_KNOWLEDGE.md",
+      "bytes": 2277,
+      "sha256": "837a229b6b1ed30c5daa4fb8a39d6e129bc1f6213c721a4c2b53c2d94881c226"
+    },
+    {
+      "path": "docs/intelligence/MATCH_LIFECYCLE_AND_RECONCILIATION.md",
+      "bytes": 1949,
+      "sha256": "8d847d82e3152a5192358e7d764ebd9e63bb2dd4ebd8ef2a5fdbbbccb5a9788c"
+    },
+    {
+      "path": "docs/intelligence/MODEL_GOVERNANCE_AND_EXPLAINABILITY.md",
+      "bytes": 1528,
+      "sha256": "7c5563d70a0f5162ab579292e2c34103eee4d07a1e2d6420f0f9de5f693d4858"
+    },
+    {
+      "path": "docs/intelligence/PREDICTION_AND_MODELING.md",
+      "bytes": 2067,
+      "sha256": "26e672781ae277e6e5b38659be153d08eca41c625a3b9cb5e2382a8cf71f06fb"
+    },
+    {
+      "path": "docs/intelligence/RESEARCH_AUTOMATION.md",
+      "bytes": 1779,
+      "sha256": "f9d2dcf25559324b44b71ac547593838aef8a580a4c1f313de10ccfacbac032e"
+    },
+    {
+      "path": "docs/intelligence/STATISTICAL_FEATURE_CATALOG.md",
+      "bytes": 3166,
+      "sha256": "8e73945dd11b91a8a242bbfbcc7e8b61700d2fb2b36241eadf9d75cf73c62f88"
+    },
+    {
+      "path": "docs/operations/AUTONOMY_AND_OPERATOR_CONTROL.md",
+      "bytes": 1442,
+      "sha256": "0f6a3ea6e022e23ea6f924bb4911db87bf1ac59a2dd3664601bad44c384c5bc7"
+    },
+    {
+      "path": "docs/operations/BACKUP_AND_RESTORE.md",
+      "bytes": 769,
+      "sha256": "412cc097654a4cd8f2fff7ceb93a179f80af1a994dc5f34921d579db676e5aa1"
+    },
+    {
+      "path": "docs/operations/DATA_INTEGRITY_AND_TRANSACTIONS.md",
+      "bytes": 2007,
+      "sha256": "c795ebd822ea6ae21f3fdb2a7f0a7f6df1af39a593a717686024c7b1734be3a9"
+    },
+    {
+      "path": "docs/operations/DEPLOYMENT_AND_DOCKER.md",
+      "bytes": 1519,
+      "sha256": "9dcf8e04956eec2de38f1adb8321379d61dcc3da0bb5c0b235c62aff85f9babc"
+    },
+    {
+      "path": "docs/operations/DURABLE_WORKFLOWS_AND_RESUMPTION.md",
+      "bytes": 1758,
+      "sha256": "3372ee080249477850818461b3f800a65706554dc6250008fdc9a61ad00c2598"
+    },
+    {
+      "path": "docs/operations/FUTURE_COMMERCIALIZATION.md",
+      "bytes": 958,
+      "sha256": "6efff075b63dd30dac2cb4855e8efeea0ffeee6f8846aa254d5a56054837299f"
+    },
+    {
+      "path": "docs/operations/OPERATIONAL_INTELLIGENCE_AND_RECOVERY.md",
+      "bytes": 2764,
+      "sha256": "53c3fb6d2e1e758b8cc903920aa15bc1015ee4bf9acc2e268eee4639cf4d7bc1"
+    },
+    {
+      "path": "docs/operations/RESOURCE_MANAGEMENT.md",
+      "bytes": 1521,
+      "sha256": "66c748b45dd96680f4e08d342bff792908f2bb2faad2f3c8c8e6dda5ef028ce7"
+    },
+    {
+      "path": "docs/operations/SOUL_REGISTRY_AND_EXTENSION_CONTRACT.md",
+      "bytes": 1461,
+      "sha256": "5d157a7e10e942a3e405ed89cdd13e7eaa6a3905d4bc8ca735543059a7fffc70"
+    },
+    {
+      "path": "docs/tracking/BUILD_TRACKER.md",
+      "bytes": 1753,
+      "sha256": "a157dbfff770bfced401167d913d025c98e043da9b0943077487fa7ec7d10272"
+    },
+    {
+      "path": "docs/tracking/CAPABILITY_REGISTER.md",
+      "bytes": 1358,
+      "sha256": "766431c123865fb72fc919943c43463a67113091330fb8f5b066067b96235895"
+    },
+    {
+      "path": "docs/tracking/CHANGELOG.md",
+      "bytes": 656,
+      "sha256": "c176a87e4d8d055c89f419cf13c2b43530f718a3e6a821da11475920430c504c"
+    },
+    {
+      "path": "docs/tracking/CHATGPT_HANDOFF_TEMPLATE.md",
+      "bytes": 1162,
+      "sha256": "e38473d01b919508688c72af5ce20fd059fa3bb958905a42b2422b6f5af0b6ef"
+    },
+    {
+      "path": "docs/tracking/CURRENT_STAGE.md",
+      "bytes": 1652,
+      "sha256": "3c3e0164998743776b05ced8f61491ef34323a1f5b154b67919a75251e1580dd"
+    },
+    {
+      "path": "docs/tracking/DECISION_LOG.md",
+      "bytes": 2603,
+      "sha256": "ee312f5f1c6707674f0c57b0362fef8ab8ce98af7d24ecb2bee7e04e833ec29d"
+    },
+    {
+      "path": "docs/tracking/KNOWN_ISSUES.md",
+      "bytes": 1001,
+      "sha256": "d754934cf3d8d9fdcb8d301320e0dd7d978789095dbcc1b465e908ce44ccfc0b"
+    },
+    {
+      "path": "docs/tracking/STAGE_PROMPT_TEMPLATE.md",
+      "bytes": 1128,
+      "sha256": "e357be9d251ca298f25853253717254b3ccd028e1d5ec55613d4827bda783808"
+    },
+    {
+      "path": "docs/tracking/STAGE_REPORT_TEMPLATE.md",
+      "bytes": 541,
+      "sha256": "1a4a2e2ab4ca54ed814e009b3f518183dd711e03d6ef2da2d8909f5fad35ed05"
+    },
+    {
+      "path": "docs/tracking/VS_CODE_AGENT_HANDOFF_TEMPLATE.md",
+      "bytes": 631,
+      "sha256": "e3c9d81cdf3e44e53d1396d6b224aaac01a10f6a901d74f739b0f16150743343"
+    }
+  ]
+}
