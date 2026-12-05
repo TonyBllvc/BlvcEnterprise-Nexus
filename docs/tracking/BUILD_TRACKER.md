@@ -6,7 +6,7 @@ Last updated: 2026-12-03
 
 | Stage | Scope | Status | Exit evidence |
 |---|---|---|---|
-| 0 | Documentation review, environment preflight and dependency verification | Ready for review | Owner accepts docs and preflight report |
+| 0 | Documentation review, environment preflight and dependency verification | Ready for review | Owner accepts docs and preflight report ([2026-12-05 report](STAGE_0_REPORT_2026-12-05.md)) |
 | 1 | Nexus shell and platform essentials | Not started | Separate Compose stack, shell, five-soul registry, core integrity/health tests |
 | 2 | BLVCVision basketball data core | Not started | Validated fixture/team/player/history import tests |
 | 3 | Research automation and prompt correction | Not started | Manual/hybrid research and field-correction acceptance |
