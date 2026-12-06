@@ -4,13 +4,16 @@
 
 ## Current verified implementation
 
-- Status: Not started.
-- Source code: No Nexus application source has been created by this documentation package.
-- Backend: Not implemented.
-- Frontend: Not implemented.
-- Database schema/migrations: Not implemented.
-- Docker Compose: Not implemented.
-- Tests: Not run; no application exists yet.
+- Status: Stage 1 implementation complete and verified; owner acceptance pending.
+- Source code: Nexus backend and frontend source implemented.
+- Backend: FastAPI/Pydantic/SQLAlchemy/Alembic/Celery foundation implemented.
+- Frontend: React/Vite/TypeScript/Tailwind/Redux Toolkit/TanStack Router shell implemented.
+- Database schema/migrations: PostgreSQL 18 baseline migration `20261206_0001` implemented and verified.
+- Docker Compose: Isolated `blvcenterprise-nexus` services, network and volumes implemented.
+- Tests: Backend 4 passing; frontend 1 passing; typecheck/lint/build passing.
+- Stage 0: Accepted.
+- Stage 1: Active.
+- Tracking foundation: Stage report and handover directories created; permanent new-session workflow documented; temporary implementation plan synchronized.
 
 ## Update format after each accepted stage
 

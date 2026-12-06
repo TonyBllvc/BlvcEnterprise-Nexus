@@ -1,13 +1,13 @@
 # Build tracker
 
-Last updated: 2026-12-03
+Last updated: 2026-12-06
 
-**Overall status:** Planning documentation prepared; owner review/acceptance pending. Application build has not started.
+**Overall status:** Stage 0 accepted. Stage 1 Batch 1 implementation started for tracking/documentation setup; application build has not started.
 
 | Stage | Scope | Status | Exit evidence |
 |---|---|---|---|
-| 0 | Documentation review, environment preflight and dependency verification | Ready for review | Owner accepts docs and preflight report ([2026-12-05 report](STAGE_0_REPORT_2026-12-05.md)) |
-| 1 | Nexus shell and platform essentials | Not started | Separate Compose stack, shell, five-soul registry, core integrity/health tests |
+| 0 | Documentation review, environment preflight and dependency verification | Accepted | Owner accepted the 2026-12-05 close-out report |
+| 1 | Nexus shell and platform essentials | Implemented/Tested — awaiting owner acceptance | Documentation/tracking foundation, separate Compose stack, shell, five-soul registry, core integrity/health tests |
 | 2 | BLVCVision basketball data core | Not started | Validated fixture/team/player/history import tests |
 | 3 | Research automation and prompt correction | Not started | Manual/hybrid research and field-correction acceptance |
 | 4 | Basketball feature/statistical engines | Not started | Reproducible feature snapshots and tests |

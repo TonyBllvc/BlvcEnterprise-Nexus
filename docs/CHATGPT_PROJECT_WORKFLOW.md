@@ -24,7 +24,9 @@ Ask the assistant to summarize current state and the next safe action before pro
 
 ## Every VS Code agent session
 
-The agent can read the local files directly. Use `docs/06_AGENTS.md` and the active stage prompt. It must update the tracker/report/handoff files before the stage is considered complete.
+The agent can read the local files directly. Every development stage must begin in a completely new VS Code AI agent chat session. The new session must inspect `README.md`, `docs/06_AGENTS.md`, `docs/tracking/CURRENT_STAGE.md`, `docs/tracking/BUILD_TRACKER.md`, the latest completed stage handover, relevant specifications and the active stage requirements. It must not rely on prior chat memory or native-plan location.
+
+The agent creates/manages its own native `plan.md` in that new session's normal location and maintains a complete synchronized review copy at `docs/tracking/IMPLEMENTATION_PLAN.md`. This temporary file is replaced, never appended. The next stage replaces it with the complete next-stage plan. Completed reports and handovers remain historical.
 
 ## Continuity rule
 

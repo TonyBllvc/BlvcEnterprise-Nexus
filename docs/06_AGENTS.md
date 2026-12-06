@@ -12,6 +12,29 @@ This document governs VS Code agents and any future coding agent working on Blvc
 6. Inspect the existing Nexus code before editing it.
 7. Report understanding, scope, risks and files likely to change before substantial implementation.
 
+### Mandatory fresh session for every development stage
+
+Every development stage must begin in a completely new VS Code AI agent chat session.
+
+The new session must not depend on the previous session's memory or native plan location. It must read:
+
+1. `README.md`
+2. `docs/06_AGENTS.md`
+3. `docs/tracking/CURRENT_STAGE.md`
+4. `docs/tracking/BUILD_TRACKER.md`
+5. The latest completed stage handover
+6. The relevant specifications and decision records
+7. The current stage requirements
+
+The new session must inspect the actual repository and create/manage its own native `plan.md` in that session's normal location. It must create a complete, synchronized temporary review copy at `docs/tracking/IMPLEMENTATION_PLAN.md`.
+
+The native VS Code plan is the working plan and must not be moved, renamed or replaced by the repository copy. `docs/tracking/IMPLEMENTATION_PLAN.md` contains only the current stage plan:
+
+- Revise it by replacing, not appending.
+- A new stage session replaces it with the complete new-stage plan.
+- Completed stage reports and handovers remain historical records.
+- Never preserve old implementation plans in this temporary file.
+
 ## 2. Project isolation
 
 The new root is `BlvcEnterprise-Nexus`, beside the old `BlvcEnterprise` directory. Never modify, rename, delete, mount, stop, prune or reuse the old codebase, Docker project, containers, images, volumes, networks, database or Redis data. Use unique Nexus identifiers. Do not run global Docker prune commands.

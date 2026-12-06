@@ -1,5 +1,28 @@
 # Verified runbook — implementation-maintained
 
-Status: no application stack has been started by this documentation package.
+Status: Stage 1 stack verified locally.
 
-After successful setup, record exact startup/shutdown/health/log/test/backup/restore commands, local URLs and ports, Compose project name, container/service identifiers, environment requirements and troubleshooting. Include only commands verified on the Nexus environment. Clearly warn against old-project destructive commands.
+Compose project: `blvcenterprise-nexus`
+
+Local URLs:
+
+- API: `http://127.0.0.1:18000`
+- Web: `http://127.0.0.1:18080`
+- PostgreSQL: `127.0.0.1:15432`
+- Redis: `127.0.0.1:16379`
+
+Verified commands:
+
+```powershell
+docker compose -f compose.yaml config
+docker compose build
+docker compose up -d nexus-postgres nexus-redis
+docker compose run --rm nexus-api alembic upgrade head
+docker compose up -d nexus-api nexus-worker nexus-web
+docker compose ps
+docker compose exec nexus-api pytest -q
+docker compose exec nexus-api ruff check src tests
+docker compose exec nexus-api alembic current
+```
+
+All published host ports are bound to `127.0.0.1`. Never use broad Docker prune or old-project resource names.

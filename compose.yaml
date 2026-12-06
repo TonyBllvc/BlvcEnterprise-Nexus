@@ -1,0 +1,137 @@
+name: blvcenterprise-nexus
+
+networks:
+  nexus_internal:
+    name: blvcenterprise-nexus_internal
+
+volumes:
+  nexus_postgres_data:
+    name: blvcenterprise-nexus_postgres_data
+  nexus_redis_data:
+    name: blvcenterprise-nexus_redis_data
+
+services:
+  nexus-postgres:
+    image: postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${NEXUS_POSTGRES_DB:-nexus}
+      POSTGRES_USER: ${NEXUS_POSTGRES_USER:-nexus}
+      POSTGRES_PASSWORD: ${NEXUS_POSTGRES_PASSWORD:?Set NEXUS_POSTGRES_PASSWORD in .env}
+    volumes:
+      - nexus_postgres_data:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:${NEXUS_POSTGRES_PUBLISHED_PORT:-15432}:5432"
+    networks:
+      - nexus_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${NEXUS_POSTGRES_USER:-nexus} -d ${NEXUS_POSTGRES_DB:-nexus}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+
+  nexus-redis:
+    image: redis:8@sha256:0bcd6f821eb9c2f05eb90b2442f3dde12785a76d006f57b1c524a2ced486ff96
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - nexus_redis_data:/data
+    ports:
+      - "127.0.0.1:${NEXUS_REDIS_PUBLISHED_PORT:-16379}:6379"
+    networks:
+      - nexus_internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+
+  nexus-api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      NEXUS_POSTGRES_HOST: nexus-postgres
+      NEXUS_POSTGRES_PORT: 5432
+      NEXUS_POSTGRES_DB: ${NEXUS_POSTGRES_DB:-nexus}
+      NEXUS_POSTGRES_USER: ${NEXUS_POSTGRES_USER:-nexus}
+      NEXUS_POSTGRES_PASSWORD: ${NEXUS_POSTGRES_PASSWORD:?Set NEXUS_POSTGRES_PASSWORD in .env}
+      NEXUS_REDIS_HOST: nexus-redis
+      NEXUS_REDIS_PORT: 6379
+      NEXUS_LOG_LEVEL: ${NEXUS_LOG_LEVEL:-INFO}
+      NEXUS_CORS_ORIGINS: ${NEXUS_CORS_ORIGINS:-http://127.0.0.1:18080}
+    ports:
+      - "127.0.0.1:${NEXUS_API_PORT:-18000}:8000"
+    depends_on:
+      nexus-postgres:
+        condition: service_healthy
+      nexus-redis:
+        condition: service_healthy
+    networks:
+      - nexus_internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=2)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  nexus-worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    command: ["celery", "-A", "nexus.infrastructure.celery.app", "worker", "--loglevel=INFO", "--pool=solo", "--concurrency=1"]
+    environment:
+      NEXUS_POSTGRES_HOST: nexus-postgres
+      NEXUS_POSTGRES_PORT: 5432
+      NEXUS_POSTGRES_DB: ${NEXUS_POSTGRES_DB:-nexus}
+      NEXUS_POSTGRES_USER: ${NEXUS_POSTGRES_USER:-nexus}
+      NEXUS_POSTGRES_PASSWORD: ${NEXUS_POSTGRES_PASSWORD:?Set NEXUS_POSTGRES_PASSWORD in .env}
+      NEXUS_REDIS_HOST: nexus-redis
+      NEXUS_REDIS_PORT: 6379
+      NEXUS_LOG_LEVEL: ${NEXUS_LOG_LEVEL:-INFO}
+    depends_on:
+      nexus-redis:
+        condition: service_healthy
+      nexus-postgres:
+        condition: service_healthy
+    networks:
+      - nexus_internal
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 384M
+
+  nexus-web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_BASE_URL: http://127.0.0.1:${NEXUS_API_PORT:-18000}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${NEXUS_WEB_PORT:-18080}:8080"
+    depends_on:
+      nexus-api:
+        condition: service_healthy
+    networks:
+      - nexus_internal

@@ -54,4 +54,12 @@ At setup, verify current stable versions and support matrices. Record exact vers
 
 ## 7. Verified setup section
 
+Stage 1 verified on 2026-12-06:
+
+- Docker Compose project `blvcenterprise-nexus`.
+- API, worker, web, PostgreSQL and Redis services running.
+- Python 3.14, PostgreSQL 18 and Redis 8 container baselines with pinned digests.
+- npm lock, Python lock and migration baseline present.
+- Host ports remain localhost-bound.
+
 The coding agent must add the actual commands, versions, ports, container names, health checks and test outcomes only after successful setup. Until then, treat this document as a plan.

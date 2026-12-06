@@ -1,0 +1,3 @@
+@import "tailwindcss";
+:root{--nexus-primary:#48205e;--nexus-accent:#c09a60;--nexus-background:#17111a;--nexus-surface:#241729;--nexus-text:#f7f1f8;--nexus-muted:#b9aabd}
+*{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh;background:var(--nexus-background);color:var(--nexus-text);font-family:Inter,system-ui,sans-serif}

@@ -73,6 +73,13 @@ This folder is the project's maintained source of truth. Keep documents focused;
 
 See `tracking/` for the tracker, current stage, decision log, changelog, known issues, capability register, stage report template and handover templates.
 
+Temporary implementation-plan workflow:
+
+- Every development stage begins in a new VS Code AI agent chat session.
+- The agent maintains its native `plan.md` in that session and creates a complete synchronized copy at `tracking/IMPLEMENTATION_PLAN.md`.
+- `IMPLEMENTATION_PLAN.md` is replaced, never appended, and contains only the current stage plan.
+- Stage reports and handovers remain historical records.
+
 ## Document lifecycle
 
 1. Planning specifications are authored before code.

@@ -4,8 +4,8 @@ Legend: Planned · In progress · Implemented · Tested · Verified · Accepted 
 
 | Capability | Status at documentation baseline |
 |---|---|
-| Nexus platform shell | Planned |
-| Five-soul registry | Planned |
+| Nexus platform shell | Implemented / Tested / Verified |
+| Five-soul registry | Implemented / Tested / Verified |
 | BLVCVision basketball product | Planned |
 | CourtVision prediction engine | Planned |
 | Data import/reconciliation | Planned |
@@ -21,12 +21,12 @@ Legend: Planned · In progress · Implemented · Tested · Verified · Accepted 
 | Continuous learning/model governance | Planned |
 | Operational intelligence/self-healing | Planned |
 | Durable workflows/resumption | Planned |
-| Local LLM integration | Planned; CPU-only option |
+| Local LLM integration | Deferred; CPU-only option |
 | BLVC UI | Planned |
 | BLVC Charts | Planned |
 | BLVC Motion | Planned |
-| Theme and component settings | Planned |
-| Sound notification settings | Planned; original audio prototypes supplied |
+| Theme and component settings | Implemented foundation |
+| Sound notification settings | Implemented foundation; disabled by default; original WAV assets supplied |
 | BLVCTrader | Coming Soon |
 | BLVCScope football | Coming Soon |
 | Soul 04 | Coming Soon |

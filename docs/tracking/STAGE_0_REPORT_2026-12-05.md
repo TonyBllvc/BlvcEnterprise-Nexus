@@ -2,7 +2,8 @@
 
 - Date: 2026-12-05
 - Agent/model: Copilot SDK in VS Code
-- Owner review status: Pending
+- Owner review status: Accepted
+- Accepted by: Owner; Stage 1 implementation authorization recorded 2026-12-06
 
 ## Objective and accepted scope
 
@@ -138,18 +139,18 @@ Resource controls:
 
 No resource issue was found that requires host RAM, Docker Desktop, GPU or driver changes.
 
-## Remaining blockers
+## Remaining setup verification items
 
-1. Owner acceptance is pending.
+1. Exact package lockfiles and image digests remain setup outputs.
 2. No prior Stage 0 report exists, so no evidence-based handover needs reconciliation.
 3. Exact package lockfiles and image digests are not created until setup begins, by design.
 4. Ollama CPU-only suitability, selected model memory/quality and browser audio behavior remain deferred/open verification items.
 
-## Stage 0 acceptance recommendation
+## Stage 0 acceptance record
 
-The documentation review and dependency compatibility assessment are complete for owner review.
+The documentation review and dependency compatibility assessment are complete. The owner accepted Stage 0 on 2026-12-06, and Stage 1 implementation authorization was granted.
 
-Recommended decision: accept the Stage 0 close-out report as a planning baseline, but do not mark Stage 0 complete or start Stage 1 until the owner explicitly accepts it and the setup scope.
+Final package lockfiles and image digests remain setup outputs and must not be represented as implemented facts until verified.
 
 ## Proposed Stage 1 scope
 

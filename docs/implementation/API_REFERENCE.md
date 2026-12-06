@@ -1,5 +1,16 @@
 # Actual API reference — implementation-maintained
 
-Status: no Nexus endpoints implemented.
+Status: Stage 1 endpoints implemented and smoke-verified.
 
-After each accepted API stage, record actual method/path, purpose, authentication, request schema, response schema, error codes, idempotency behaviour, job semantics and test link. Identify the generated OpenAPI version/checksum where practical. Do not list planned endpoints as available.
+## Stage 1 endpoints
+
+| Method | Path | Purpose | Verification |
+|---|---|---|---|
+| GET | `/health/live` | Process liveness only | HTTP 200 `{"status":"alive"}` |
+| GET | `/health/ready/database` | PostgreSQL readiness | HTTP 200 ready; HTTP 503 unavailable |
+| GET | `/health/ready/redis` | Redis availability | HTTP 200 available; HTTP 503 unavailable |
+| GET | `/health/ready` | Overall API readiness | HTTP 200 with PostgreSQL ready; HTTP 503 for database outage |
+| GET | `/api/v1/platform/souls` | Five-soul registry | Exactly five manifests verified |
+| GET | `/api/v1/platform/notification-audio` | Disabled-by-default audio settings | Eight event settings, all disabled |
+
+OpenAPI is available at `/docs` and `/redoc` only through the local stack configuration.
