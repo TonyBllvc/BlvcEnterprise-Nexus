@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-08 — Stage 2 planning revision completed
+
+- Recorded Stage 1 acceptance by the owner and ChatGPT.
+- Updated `CURRENT_STAGE.md` and `BUILD_TRACKER.md` to show Stage 2 as planned, not implemented.
+- Replaced `docs/tracking/IMPLEMENTATION_PLAN.md` with the complete revised Stage 2 plan.
+- Expanded the plan with canonical basketball field definitions, immutable raw-file storage, import transaction/idempotency rules and a server-side local-operator apply boundary.
+- Verified Stage 1 backend/frontend lockfile versions and documented the corrected TanStack Router references.
+- No application code, migration, database, container or cleanup action was performed.
+
 ## 2026-12-06 — Stage 1 implementation completed
 
 - Added isolated `blvcenterprise-nexus` Compose services, networks and volumes.
@@ -7,7 +16,7 @@
 - Added React/Vite/Tailwind/Redux/Router shell and the five-soul registry.
 - Added disabled-by-default local notification audio settings using the existing WAV assets.
 - Verified backend, frontend, migration, Docker, worker and dependency-outage behavior.
-- Stage 1 remains pending owner acceptance.
+- Stage 1 was accepted by the owner and ChatGPT.
 
 ## 2026-12-06 — Stage 1 implementation authorization
 
@@ -33,3 +42,9 @@
 - Added original local notification WAV prototype assets.
 - Added operational intelligence, durable workflows, match lifecycle correction and local LLM specifications.
 - No application code or infrastructure was initialized.
+# 2026-12-08 — Stage 2 implemented
+
+- Added strict BLVCVision JSON/CSV contracts, raw import receipts and named-volume storage.
+- Added Stage 2 canonical competition, season, team, player, fixture, result and box-statistics schema.
+- Added import preview, quarantine quality reports, canonical apply audit and local operator authorization.
+- Added BLVCVision data-workspace routes and canonical/read/import/apply frontend interactions.

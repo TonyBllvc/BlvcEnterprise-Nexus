@@ -6,9 +6,10 @@ Legend: Planned · In progress · Implemented · Tested · Verified · Accepted 
 |---|---|
 | Nexus platform shell | Implemented / Tested / Verified |
 | Five-soul registry | Implemented / Tested / Verified |
-| BLVCVision basketball product | Planned |
+| BLVCVision basketball product | Implemented / Tested / Verified / External acceptance pending |
 | CourtVision prediction engine | Planned |
-| Data import/reconciliation | Planned |
+| Basketball JSON/CSV import and raw receipts | Implemented / Tested / Verified |
+| Canonical basketball reconciliation and apply audit | Implemented / Tested / Verified |
 | Dynamic research prompts | Planned |
 | Field-level correction | Planned |
 | Basketball statistical models | Planned |

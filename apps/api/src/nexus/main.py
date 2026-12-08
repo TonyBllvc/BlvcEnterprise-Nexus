@@ -8,6 +8,7 @@ from nexus.core.logging import configure_logging
 from nexus.infrastructure.db.engine import engine
 from nexus.platform.settings import DEFAULT_NOTIFICATION_AUDIO_SETTINGS
 from nexus.platform.souls import SOUL_REGISTRY
+from nexus.souls.vision.api import router as vision_router
 
 settings=get_settings()
 configure_logging(settings.log_level)
@@ -18,6 +19,7 @@ async def lifespan(app:FastAPI):
     engine.dispose()
 
 app=FastAPI(title="BlvcEnterprise Nexus",version="2.2",lifespan=lifespan)
+app.include_router(vision_router)
 app.add_middleware(CORSMiddleware,allow_origins=[x.strip() for x in settings.cors_origins.split(",")],allow_credentials=True,allow_methods=["GET","POST","PUT","PATCH","DELETE"],allow_headers=["*"])
 
 @app.get("/health/live")

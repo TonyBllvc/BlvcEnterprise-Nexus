@@ -1,13 +1,13 @@
 # Current stage and session continuity
 
-Last updated: 2026-12-06
+Last updated: 2026-12-08
 
 ## Current state
 
 - Project: BlvcEnterprise Nexus v2.2.
-- Planning package: generated for owner review.
-- Application code: not started.
-- Current stage: Stage 1 — Nexus shell and platform essentials.
+- Planning package: Stage 2 plan prepared and accepted for planning review.
+- Application code: Stage 1 implemented and verified.
+- Current stage: Stage 2 — BLVCVision basketball data core.
 - Active product: BLVCVision (basketball).
 - Engine: CourtVision.
 - Existing BlvcEnterprise: must remain untouched.
@@ -27,7 +27,9 @@ Last updated: 2026-12-06
 
 ## Next action
 
-Stage 0 is accepted. All seven Stage 1 implementation batches are implemented and verification is complete. Stage 1 is pending owner/ChatGPT acceptance; this is not an accepted stage status.
+Stage 0 is accepted. Stage 1 is implemented, verified and accepted by the owner and ChatGPT.
+
+Stage 2 implementation is complete and under external review. The synchronized implementation plan remains at `docs/tracking/IMPLEMENTATION_PLAN.md`. Stage 2 is not formally accepted until the owner and ChatGPT review the completion evidence.
 
 ## Stage 0 close-out review
 
@@ -35,7 +37,8 @@ Stage 0 is accepted. All seven Stage 1 implementation batches are implemented an
 - Documentation, dependency registry review and resource assessment recorded.
 - Package lockfiles and Docker setup remain deferred to accepted setup work.
 - Stage 0 is accepted.
-- Stage 1 is active; implementation begins with the documentation-first Batch 1 only.
+- Stage 1 is accepted.
+- Stage 2 planning is complete; implementation is not authorized.
 
 ## Handoff inputs for a new ChatGPT session
 

@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     redis_port: int = Field(default=16379)
     log_level: str = Field(default="INFO")
     cors_origins: str = Field(default="http://127.0.0.1:18080")
+    vision_operator_secret: str | None = Field(default=None)
+    vision_raw_import_dir: str = Field(default="/var/lib/nexus/raw-imports")
+    vision_max_upload_bytes: int = Field(default=10 * 1024 * 1024)
+    vision_max_records: int = Field(default=10_000)
 
     @property
     def database_url_sync(self) -> str:

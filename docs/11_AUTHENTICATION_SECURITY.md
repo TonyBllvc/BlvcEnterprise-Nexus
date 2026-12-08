@@ -31,3 +31,15 @@ The initial release is paper-first and does not automatically place real-money b
 ## 8. Incident response
 
 Critical integrity/security failures trigger safe mode for affected operations. Preserve diagnostics and evidence. Automatic recovery is permitted only for documented, reversible, verified actions. Source-code changes and destructive database recovery require owner review.
+
+## 9. Stage 2 local canonical-data apply authorization
+
+Canonical basketball apply is protected by a backend-only local operator capability:
+
+- Configure `NEXUS_VISION_OPERATOR_SECRET` in the backend environment, never in a `VITE_*` variable or source.
+- The operator supplies the secret in the `X-Nexus-Operator-Secret` header when confirming `APPLY_CANONICAL`.
+- The frontend keeps the entered secret in React memory and clears it after the apply attempt.
+- The backend requires a configured secret and uses constant-time comparison before opening a canonical transaction.
+- Missing or invalid authorization returns `401`/fail closed and cannot modify canonical records.
+- Apply audit records retain the dataset, action, available operator identity and time, never the supplied secret.
+- Preview and canonical reads remain separate and do not require the apply secret.

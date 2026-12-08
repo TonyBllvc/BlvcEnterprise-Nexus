@@ -10,4 +10,11 @@ Actual migration:
 - Columns: integer primary key `id`; timezone-aware `created_at` with database server default.
 - Verification: `alembic downgrade base`, `alembic upgrade head`, and `alembic current` all completed successfully in the isolated Nexus PostgreSQL volume.
 
-No future-stage domain tables were added.
+## Stage 2 migration
+
+- Revision: `20261208_0002`
+- File: `apps/api/alembic/versions/20261208_0002_vision_data_core.py`
+- Canonical tables: `vision_competition`, `vision_season`, `vision_team`, `vision_team_alias`, `vision_player`, `vision_player_alias`, `vision_fixture`, `vision_fixture_result`, `vision_team_game_stat`, `vision_player_game_stat`.
+- Import/audit tables: `vision_raw_import`, `vision_apply_audit`.
+- PostgreSQL checks cover fixture team distinction, result score ranges, result verification values, fixture status and shooting made/attempted relationships.
+- Raw original files are not stored in PostgreSQL. Metadata and SHA-256 references use `vision_raw_import`; bytes use the `nexus_raw_import_data` named volume.

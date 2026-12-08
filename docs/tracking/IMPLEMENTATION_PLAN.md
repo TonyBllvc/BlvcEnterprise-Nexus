@@ -1,523 +1,720 @@
-# Stage 1 Implementation Plan — BlvcEnterprise Nexus v2.2
+# Stage 2 Implementation Plan — BLVCVision Basketball Data Core
 
-## 1. Repository inspection findings
+## 1. Planning state
 
-The repository is an isolated documentation baseline, not application code.
+- Project: BlvcEnterprise Nexus v2.2
+- Stage: Stage 2 — BLVCVision basketball data core
+- Planning status: complete revised plan for ChatGPT review
+- Implementation status: not started and not authorized
+- Stage 1 status: accepted by the owner and ChatGPT
+- Stage 2 implementation: blocked until a later explicit authorization
+- Architecture: modular monolith; FastAPI/Pydantic; SQLAlchemy/PostgreSQL/Alembic; Celery/Redis retained; React/Vite/TypeScript/Tailwind/Redux Toolkit/TanStack Router
 
-- Root package: README and `PACKAGE_MANIFEST.json`.
-- Application area: `apps/web/public/brand/*` contains only `.gitkeep` brand directories.
-- Existing source: no backend files, frontend source, dependency manifests, lockfiles, Dockerfiles, Compose files, migration tree or test configuration.
-- Docker: no Compose or container configuration exists.
-- Environment examples: none found.
-- Assets: original notification WAV files are present under `assets/notification-sounds/`.
-- Existing implementation to reuse: documentation and asset structure only. No application code can be reused.
-- Documentation folders and implementation/tracking structures exist, but Stage 1 report and handover directories do not exist and must be created if implementation is authorized.
+This plan replaces the previous temporary Stage 1 plan in `docs/tracking/IMPLEMENTATION_PLAN.md` once implementation authorization is granted. Historical Stage 1 reports and handovers remain unchanged.
 
-No Git or environment change was made during this planning session.
+## 2. Review inputs and repository findings
 
-## 1A. Revision response
-
-This revision incorporates the four accepted corrections:
-
-1. The native plan remains at `C:\Users\Dell\.copilot\session-state\59386373-5e22-4156-8fec-c0e6f9fb291d\plan.md`, and a complete temporary review copy is saved to `docs/tracking/IMPLEMENTATION_PLAN.md`.
-2. Health semantics are separated into process liveness, database readiness, Redis availability and overall API readiness.
-3. Stage 1 defines the initial notification/audio settings foundation while deferring provider-specific research and any future sound behavior beyond the existing assets.
-4. Documentation and tracking are the first implementation batch and precede application code or container startup.
-5. Every future stage begins in a completely new VS Code AI agent chat session; the new agent may not rely on prior chat memory or prior native-plan location.
-6. Every new stage plan is copied completely into `docs/tracking/IMPLEMENTATION_PLAN.md`, replacing that file rather than appending to it.
-
-## 1B. Permanent stage-session workflow
-
-Every development stage, including Stage 1 when implementation is authorized, must begin in a completely new VS Code AI agent chat session.
-
-The new session must:
-
-- Not depend on previous conversation memory or native-plan location.
-- Read `README.md`, `docs/06_AGENTS.md`, `docs/tracking/CURRENT_STAGE.md`, `docs/tracking/BUILD_TRACKER.md`, the latest completed stage handover and relevant specifications/decision records.
-- Read the current stage requirements and inspect the actual repository.
-- Create and manage its own native `plan.md` in the new session's normal location.
-- Replicate the complete current plan into `docs/tracking/IMPLEMENTATION_PLAN.md`.
-- Confirm synchronization between the native plan and the repository copy before presenting the plan for review.
-
-`docs/tracking/IMPLEMENTATION_PLAN.md` has exactly one purpose: temporary review copy of the current stage plan.
-
-- A new stage session replaces its contents completely.
-- It must never append old stage plans.
-- It must never become a permanent implementation-plan archive.
-- Completed stage reports and handovers remain historical records and are not deleted during plan replacement.
-- The native VS Code session plan is never moved, renamed or replaced by the repository copy.
-
-## 2. Documentation review
-
-Files read and used:
+Read before planning:
 
 - `README.md`
-- `docs/01_PRD.md`
-- `docs/02_DESIGN.md`
-- `docs/03_ARCHITECTURE.md`
-- `docs/04_DATABASE.md`
-- `docs/05_API.md`
 - `docs/06_AGENTS.md`
-- `docs/07_README.md`
-- `docs/08_PROJECT_IMPLEMENTATION.md`
-- `docs/09_SETUP.md`
-- `docs/10_FEATURE_DEVELOPMENT.md`
-- `docs/11_AUTHENTICATION_SECURITY.md`
-- `docs/14_TESTING_QA.md`
-- `docs/implementation/DEPENDENCY_REGISTER.md`
-- `docs/implementation/BACKEND_MODULE_MAP.md`
-- `docs/implementation/FRONTEND_MODULE_MAP.md`
-- `docs/implementation/API_REFERENCE.md`
-- `docs/implementation/DATABASE_REFERENCE.md`
-- `docs/implementation/VERIFIED_RUNBOOK.md`
-- `docs/operations/DEPLOYMENT_AND_DOCKER.md`
-- `docs/operations/RESOURCE_MANAGEMENT.md`
-- `docs/operations/SOUL_REGISTRY_AND_EXTENSION_CONTRACT.md`
 - `docs/tracking/CURRENT_STAGE.md`
 - `docs/tracking/BUILD_TRACKER.md`
 - `docs/tracking/DECISION_LOG.md`
-- `docs/tracking/KNOWN_ISSUES.md`
-- `docs/tracking/CHANGELOG.md`
-- `docs/tracking/STAGE_0_REPORT_2026-12-05.md`
-
-Missing:
-
-- No application manifests, source, Docker files or lockfiles.
-- No `docs/tracking/stage-reports/` directory or Stage 1 report.
-- No `docs/tracking/handovers/` directory or Stage 1 handover.
-
-Conflict and consequence:
-
-- The owner-authorized planning input states that Stage 0 is accepted, while the local Stage 0 report and tracking currently say `Pending` or `Ready for owner acceptance`.
-- Practical consequence: implementation must not proceed until local tracking is updated to the owner-accepted state. This is a documentation conflict, not an architectural disagreement.
-- Resolution: treat the owner's explicit acceptance as authoritative. At the authorized implementation start, update `STAGE_0_REPORT_2026-12-05.md`, `CURRENT_STAGE.md`, `BUILD_TRACKER.md`, and `CHANGELOG.md` to say Stage 0 accepted and Stage 1 active. Do not change approved architecture.
-
-No direct conflict was found between the PRD, architecture, setup, API, database or soul-registry specifications.
-
-## 3. Stage 0 acceptance treatment
-
-Stage 0 should be represented as:
-
-- Accepted planning baseline.
-- Stage 1 authorized.
-- Package lockfiles and final image digests deferred to setup execution, not falsely treated as already installed.
-- TypeScript 7 candidate requires a setup/build matrix test; it is not approved by merely being published.
-
-No Stage 0 implementation evidence was found. Tracking updates are documentation-only and must record actual implementation later, not planning as completion.
-
-## 4. Research findings
-
-Checked 2026-12-06 against official package/image metadata.
-
-### Python and backend candidates
-
-| Dependency/image | Exact candidate | Official source | Support and compatibility | Recommendation |
-|---|---|---|---|---|
-| Python image | `python:3.14-slim` | [Docker Hub Python tags](https://hub.docker.com/v2/namespaces/library/repositories/python/tags/3.14-slim); [Python 3.14 docs](https://docs.python.org/3.14/) | Official linux/amd64 manifest exists. Python 3.14.10 is the current 3.14 documentation line. The checked amd64 manifest digest is `sha256:080b4f1282edb604b21e61dfca35d1d215ed6cd1c17de27ccfc34e6fadc4ee49`. | Suitable; pin an exact 3.14.x tag and digest after setup verification rather than relying on a floating tag. |
-| FastAPI | `0.165.2` | [PyPI FastAPI](https://pypi.org/project/fastapi/) | Metadata identifies Python 3.14 support and Pydantic v2 compatibility. Stable. | Suitable candidate; retain exact pin in lock. |
-| Pydantic | `2.14.4` | [PyPI Pydantic](https://pypi.org/project/pydantic/) | Stable metadata supports Python 3.14. | Suitable candidate; pin exact version. |
-| SQLAlchemy | `2.1.10` | [PyPI SQLAlchemy](https://pypi.org/project/sqlalchemy/) | Stable metadata supports Python 3.14. | Suitable candidate; use async or sync only where justified. |
-| Alembic | `1.20.1` | [PyPI Alembic](https://pypi.org/project/alembic/) | Stable metadata supports Python 3.14 and SQLAlchemy 2.x. | Suitable candidate; separate migration runner recommended. |
-| Psycopg | `3.3.9`, extras `binary,pool` | [PyPI Psycopg](https://pypi.org/project/psycopg/) | Stable metadata supports Python >=3.10 and 3.14. Official docs require the extras explicitly. | Suitable; pin extras and pooled package through lock. |
-| Celery | `5.7.0` | [PyPI Celery](https://pypi.org/project/celery/) | Stable metadata supports Python 3.14. Redis extra must be resolved. | Suitable candidate; concurrency 1. |
-| PostgreSQL | Proposed `postgres:18`, checked tag digest | [Docker Hub PostgreSQL 18](https://hub.docker.com/v2/namespaces/library/repositories/postgres/tags/18) | Official linux/amd64 manifest digest: `sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3`. Minor tag/digest: UNVERIFIED in the checked response. | Use 18.x family; resolve a minor tag and full digest during setup, then record it. |
-| Redis | Proposed `redis:8`, checked tag digest | [Docker Hub Redis 8](https://hub.docker.com/v2/namespaces/library/repositories/redis/tags/8) | Official linux/amd64 manifest digest: `sha256:fb203e9d513a16f6ac069fe15b907afefd760ce513aaf7371171d148be0ebc82`. Minor tag/digest: UNVERIFIED in the checked response. | Use 8.x family; resolve a minor tag and full digest during setup. |
-
-### JavaScript and frontend candidates
-
-| Dependency | Candidate from official npm metadata | Official source | Compatibility and constraint |
-|---|---|---|---|
-| React | `19.3.1` | [npm react](https://registry.npmjs.org/react/latest) | React stable; package engine is broad and compatible with host Node 26.13.1. |
-| React DOM | Must be pinned to the exact same release as React | [npm react-dom](https://registry.npmjs.org/react-dom/latest) | Require React and React DOM to share one exact version. |
-| Vite | `8.4.1` | [npm vite](https://registry.npmjs.org/vite/latest) | Node engine `^20.19.0 || >=22.12.0`, compatible with Node 26.13.1. Requires ecosystem plugin compatibility testing. |
-| TypeScript | Candidate `7.0.2`; conservative `6.x` fallback | [npm typescript](https://registry.npmjs.org/typescript/latest) | 7.0.2 is now the npm latest and Node engine metadata is >=16.20.0, but major-version ecosystem churn means it must not be pinned before a Vite/React/plugin matrix build check. Recommend 6.x until setup matrix passes; record the exact result. |
-| Tailwind CSS | `4.3.5` | [npm tailwindcss](https://registry.npmjs.org/tailwindcss/latest) | Stable; peer with paired Vite plugin. |
-| Tailwind Vite plugin | `4.3.5` | [npm @tailwindcss/vite](https://registry.npmjs.org/@tailwindcss%2fvite/latest) | Declare a peer-compatible Vite 8 range. |
-| Redux Toolkit | `2.16.0` | [npm @reduxjs/toolkit](https://registry.npmjs.org/@reduxjs%2ftoolkit/latest) | RTK Query is included; React 19-compatible package metadata should be matrix-verified. |
-| TanStack Router | Stage 0 `1.170.46`, latest checked `1.171.0` | [npm @tanstack/react-router](https://registry.npmjs.org/@tanstack%2freact-router/latest) | Node >=20.19; React/DOM peer >=18 or >=19. Prefer no unreviewed advance beyond Stage 0: exact setup selection should be `1.171.0` only if release compatibility is confirmed, otherwise retain `1.170.46` plus lock. |
-| React Hook Form | Stage 0 `7.92.0`, latest checked `7.93.0` | [npm react-hook-form](https://registry.npmjs.org/react-hook-form/latest) | Supports React 16.8+; setup matrix confirms React 19 compatibility. Prefer exact setup-tested 7.93.0 or 7.92.0 conservatively. |
-| Zod | `4.6.7` | [npm zod](https://registry.npmjs.org/zod/latest) | Zod v4; suitable for frontend boundary validation. |
-| Lucide React | `1.88.0` | [npm lucide-react](https://registry.npmjs.org/lucide-react/latest) | React peer supports 19; exact package is a setup candidate, not preapproved. |
-
-Revisions from Stage 0 registry candidates to later latest values are technical updates, not owner approvals. Final pins belong in setup work only after a compatibility matrix/build passes.
-
-### Lockfiles and reproducibility
-
-- Python: use a project `pyproject.toml` and an application lock (`uv.lock` is the preferred low-complexity option) with exact direct and transitive resolutions. If the team uses no existing lock convention, select uv in setup only because it supports the approved container and has not yet been official-matrix-verified.
-- Alternative conservative Python approach: pin direct dependencies and use `pip-tools`/`requirements*.txt`; do not invent a lock until setup. The plan should not lock in uv unless setup verification passes.
-- JavaScript: `package.json` plus `package-lock.json` from npm 11.20.0. Use exact pins or exact lock resolution; do not rely on ranges for reproduced builds.
-- Docker: pin minor tags and immutable `sha256` digests in Compose or image build arguments. Record linux/amd64 and applicable manifest details.
-- Update policy: review direct/transitive security and compatibility changes in a controlled batch, never during feature work.
-
-## 5. Proposed architecture
-
-### Isolation
-
-- Compose project: `blvcenterprise-nexus`.
-- Dedicated services: `nexus-web`, `nexus-api`, `nexus-postgres`, `nexus-redis`, `nexus-worker-maintenance`, optional `nexus-worker-ingestion`, `nexus-beat`.
-- Prefer Compose-generated names over fixed `container_name`; if fixed names are required, use a unique `blvcnexus-*` prefix.
-- Unique Nexus networks and volumes, for example `nexus_internal`, `nexus_postgres_data`, `nexus_redis_data`.
-- Bind all development ports to `127.0.0.1`.
-- Separate `.env` and `.env.example`; never reference old-project paths or volumes.
-- Do not run Docker prune, volume prune or broad cleanup commands.
-- Port conflicts: inspect `docker ps`, Compose project listings and host listeners read-only. Select ports only after conflict checks; never stop old containers.
-
-Recommended initial Compose shape:
-
-- `api`: FastAPI; no ML stack.
-- `web`: Vite build/development service; one lightweight frontend container or host dev process.
-- `postgres`: PostgreSQL 18.x.
-- `redis`: Redis 8.x broker/cache.
-- `worker-maintenance`: Celery concurrency 1 for future durable job skeleton; no prediction logic.
-- `beat`: only include if Stage 1 actually requires scheduled work. For the minimum shell, omit Beat until a reviewed scheduled requirement exists.
-- Optional ingestion/prediction worker profiles: defer workers with domain-specific queues unless Stage 1 acceptance explicitly requires queue availability. A single conservative worker is the smallest safe proof.
-
-The Stage 0 report recommends separate worker responsibilities but Stage 1 should establish no unnecessary worker processes. Use one `worker` profile/concurrency 1 for queue smoke tests unless a separate queue responsibility is measurably required.
-
-### Backend
-
-Proposed structure:
-
-```text
-apps/api/
-  pyproject.toml
-  alembic.ini
-  alembic/
-    env.py
-    versions/
-  src/nexus/
-    main.py
-    core/
-      config.py
-      logging.py
-      errors.py
-      lifecycle.py
-    infrastructure/
-      db/
-        engine.py
-        session.py
-        base.py
-      redis/
-      celery/
-        app.py
-        worker.py
-    platform/
-      souls/
-        registry.py
-        manifests/
-      health/
-      settings/
-    souls/
-      vision/
-        __init__.py
-  tests/
-```
-
-Keep FastAPI, Celery and SQLAlchemy outside domain modules. Use Pydantic for API contracts and SQLAlchemy models for persistence. Use UTC-aware timestamps and explicit `Session.begin()`/`AsyncSession.begin()` boundaries. Health endpoint semantics:
-
-- `/health/live`: process liveness only. It proves that the API process can respond and must not query PostgreSQL or Redis.
-- `/health/ready/database`: database readiness only. It performs a bounded SQLAlchemy connection/query check.
-- `/health/ready/redis`: Redis availability only. It performs a bounded ping.
-- `/health/ready`: overall API readiness. PostgreSQL is required because it is authoritative API/application persistence. Redis and the Celery worker are optional background-processing dependencies for the initial foundation.
-- If Redis or Celery is unavailable, `/health/ready` remains healthy for API/database functionality when no queued work is required. It exposes Redis and worker status separately and may mark overall readiness degraded only if the approved API contract requires queue functionality for the current request.
-- A process being alive never means the database is ready or that queued work can be served.
-- Docker API health checks should use liveness for restart decisions and readiness for operational visibility; do not restart the API solely because Redis or an optional worker is stopped.
-- `/api/v1/platform/souls`: read-only registry response for the shell.
-- `/docs` and `/redoc`: enabled in local development; explicit local-only exposure.
-
-Initial migration:
-
-- Configure Alembic to create the schema through a dedicated migration job/command.
-- Start with an empty baseline migration plus infrastructure/job registry tables only if accepted design evidence requires them.
-- Do not put migrations in API startup.
-- Roll forward and roll back only in disposable test databases during Stage 1.
-
-### Frontend
-
-Proposed structure:
-
-```text
-apps/web/
-  package.json
-  package-lock.json
-  vite.config.ts
-  tsconfig.json
-  src/
-    app/
-      router.tsx
-      store.ts
-    platform/
-      layout/
-      souls/
-      settings/
-      shell/
-    shared/
-      api/
-      components/
-      hooks/
-      state/
-    theme/
-      tokens.css
-    souls/
-      vision/
-    tests/
-  public/
-    brand/
-```
-
-Use strict TypeScript. Configure Redux Toolkit and RTK Query. RTK Query may only own typed server-state slices; platform UI state stays in Redux where it is genuinely shared. Use native Fetch through the RTK Query base API. Use TanStack Router for shell routes. Build a platform shell, soul switcher, five-soul registry, loading/error/empty states, and responsive sidebar/mobile navigation. Theme tokens are centralized in Tailwind v4 CSS and custom property declarations.
-
-No Axios, Sass, CSS Modules, styled-components, Recharts or Motion/Framer Motion. No full third-party UI framework.
-
-### Notification and audio foundation
-
-Stage 1 establishes the initial settings and asset foundation only; it does not implement a complete notification engine or notification event catalogue.
-
-- Keep the existing original WAV assets at `assets/notification-sounds/`.
-- Add a platform settings schema/register for per-event sound selection and volume.
-- Default all sound playback to disabled.
-- Register known event category and sound selection values in a typed frontend/backend contract without inventing unrelated notification behavior.
-- Copy or serve only the existing local assets; do not download external audio or add remote audio dependencies.
-- Add a disabled-by-default audio preference path and browser test plan for user-gesture unlock behavior.
-- Defer provider/operational event generation, quiet hours and advanced notification orchestration to the stage that implements notification workflows.
-
-This is sufficient for the Stage 1 shell and avoids silently omitting the approved notification requirements while keeping domain notification behavior out of initial application code.
-
-## 6. Implementation batches
-
-### Batch 1 — Documentation-first tracking and review copy
-
-Objective: record owner acceptance, activate Stage 1, create required tracking directories and prove Nexus is distinguishable before implementation.
-
-Prerequisites: owner authorization; no Docker mutations yet.
-
-Files: `docs/tracking/STAGE_0_REPORT_2026-12-05.md`, `docs/tracking/CURRENT_STAGE.md`, `docs/tracking/BUILD_TRACKER.md`, `docs/tracking/CHANGELOG.md`, `docs/tracking/KNOWN_ISSUES.md`, `docs/tracking/stage-reports/`, `docs/tracking/handovers/`, `docs/tracking/IMPLEMENTATION_PLAN.md`, `docs/06_AGENTS.md`, tracking guidance sections in `docs/07_README.md` or `docs/08_PROJECT_IMPLEMENTATION.md` as appropriate.
-
-Approach:
-
-- Record Stage 0 as accepted and Stage 1 as active without claiming application implementation is complete.
-- Create the Stage report and handover directories.
-- Add the workflow rule that the native VS Code plan remains the working plan and `docs/tracking/IMPLEMENTATION_PLAN.md` is its complete temporary Nexus review copy.
-- Replace, do not append to, the temporary copy whenever a stage plan is revised.
-- Record that every future stage must begin in a new VS Code agent session that re-reads the project handover/specifications and creates a new native plan.
-- At Stage 1 closure, retain the report and handover but remove the temporary implementation-plan file or replace it with no implementation plan? The approved cleanup rule for the next stage: after a stage is completed, verified and closed, the temporary file is deleted or left empty/with a clear "No active implementation plan" marker until the next plan replaces it; it must never become an old-plan archive.
-- Add Compose project identity, service names, networks, volumes and `.env` boundaries only after documentation is consistent.
-- Perform read-only port/listener preflight.
-
-Tests: tracking consistency review, document link/path review, Compose config validation, network/volume name inspection and old-project resource comparison.
-
-Acceptance:
-
-- `blvcenterprise-nexus` project name is explicit.
-- Stage 0 is recorded accepted and Stage 1 active.
-- `docs/tracking/stage-reports/` and `docs/tracking/handovers/` exist.
-- `docs/tracking/IMPLEMENTATION_PLAN.md` exactly matches the complete native plan at this review point.
-- Agent/tracking documents explain the native-plan and temporary-copy workflow.
-- No application or container implementation is represented as complete.
-- No old container/volume/network/source reference exists.
-- Published ports are localhost-bound and conflict-checked.
-
-### Batch 2 — Backend runtime and configuration
-
-Prerequisites: Batch 1.
-
-Files: backend pyproject/container files, `src/nexus/main.py`, config/logging/error/lifecycle modules.
-
-Approach: add Python 3.14 image, FastAPI app factory, Pydantic settings validation, structured JSON logging, stable error envelope and process live endpoint.
-
-Tests: configuration tests, app startup tests, HTTPX contract tests.
-
-Acceptance:
-
-- Clean app startup.
-- Invalid environment fails fast with safe names, never secret values.
-- Live health endpoint does not imply dependency readiness.
-
-### Batch 3 — Database and migration foundation
-
-Prerequisites: Batch 2; isolated PostgreSQL service.
-
-Files: engine/session modules, Alembic environment/migration runner, migration baseline, test database configuration.
-
-Approach: add SQLAlchemy lifecycle and Alembic separate from API startup. Add one disposable baseline migration.
-
-Tests: migration upgrade/downgrade or forward repair in disposable DB, session rollback test, PostgreSQL constraint smoke test.
-
-Acceptance:
-
-- API cannot use old database or volume.
-- Migration can reach a known revision and connect.
-- Readiness reports database status accurately.
-
-### Batch 4 — Redis/Celery foundation
-
-Prerequisites: Batches 2-3.
-
-Files: Celery app/worker entrypoints, queue configuration, a simple infrastructure-only smoke task, worker Docker entrypoint.
-
-Approach: one Celery worker, concurrency 1, broker Redis; PostgreSQL remains source of job truth. Add a queue smoke test with no domain logic.
-
-Tests: Redis ping, worker registration, task round trip, retry/idempotency skeleton test.
-
-Acceptance:
-
-- Worker starts and processes a minimal task.
-- Redis outage is visible but not fatal to database/API-only health.
-- No ML packages or domain logic exist in the worker image.
-
-### Batch 5 — Frontend shell
-
-Prerequisites: Batch 2 API contracts; independent of database batch for static shell once base API shape exists.
-
-Files: Vite/TypeScript/Tailwind package and source tree.
-
-Approach: create strict app bootstrap, router, Redux store, RTK Query base API, shell layout, theme tokens and responsive navigation. Add the initial disabled-by-default notification/audio settings foundation and register the existing local WAV assets, but do not add notification event logic.
-
-Tests: Vitest/Testing Library component tests, strict typecheck, lint and production build.
-
-Acceptance:
-
-- Frontend starts cleanly.
-- It calls the live and readiness endpoints through typed RTK Query or a native Fetch wrapper.
-- Loading, error and empty states are visible and accessible.
-- Sound settings default to disabled and no external audio dependency or asset is introduced.
-
-### Batch 6 — Five-soul registry
-
-Prerequisites: Batches 2 and 5.
-
-Files: backend registry manifest modules; frontend soul switcher and route placeholders.
-
-Approach: register all five souls, mark BLVCVision active/CourtVision engine, mark others Coming Soon/reserved, and prevent navigation to placeholder soul business routes.
-
-Tests: backend registry unit test and frontend registry/shell interaction test.
-
-Acceptance:
-
-- Exactly five entries.
-- No football/BLVCTrader/Soul 04/Soul 05 implementation is introduced.
-- BLVCVision and CourtVision are identifiable.
-
-### Batch 7 — Health, smoke tests and documentation
-
-Prerequisites: all prior batches.
-
-Files: Compose health checks, test configuration, `VERIFIED_RUNBOOK.md`, implementation maps, dependency register, stage report and handover.
-
-Approach: run smallest integration smoke proving web/API/postgres/Redis/worker communication. Update docs only with verified evidence.
-
-Tests: Docker config; backend unit/integration; frontend unit/build/type/lint; migration; smoke.
-
-Acceptance: owner-readable evidence and no false completion claims.
-
-## 7. Testing strategy
-
-Backend:
-
-- pytest unit/API tests.
-- HTTPX/TestClient.
-- PostgreSQL integration for rollback and constraints.
-- Redis ping and Celery task round trip.
-- Alembic upgrade test against disposable database.
-- Ruff and static typing; Pyright or an approved equivalent may be selected during setup.
+- Stage 1 completion report and handover
+- `docs/01_PRD.md`
+- `docs/03_ARCHITECTURE.md`
+- `docs/04_DATABASE.md`
+- `docs/05_API.md`
+- `docs/10_FEATURE_DEVELOPMENT.md`
+- `docs/11_AUTHENTICATION_SECURITY.md`
+- `docs/13_INTEGRATIONS.md`
+- `docs/14_TESTING_QA.md`
+- `docs/intelligence/DATA_CONTRACTS_AND_INGESTION.md`
+- `docs/intelligence/JSON_CONTRACT_EXAMPLES.md`
+- `docs/intelligence/MATCH_LIFECYCLE_AND_RECONCILIATION.md`
+- `docs/intelligence/STATISTICAL_FEATURE_CATALOG.md`
+- `docs/operations/DATA_INTEGRITY_AND_TRANSACTIONS.md`
+- `docs/operations/AUTONOMY_AND_OPERATOR_CONTROL.md`
+- `docs/operations/BACKUP_AND_RESTORE.md`
+- actual backend, frontend, migration, lockfile and implementation/API/database reference files
+
+Stage 1 is verified and accepted. The repository has the isolated Compose stack, baseline migration `20261206_0001`, backend/frontend shells and no future-stage basketball domain tables or endpoints.
+
+No repository conflict or approved-architecture change was identified. One real security boundary gap is documented below: Stage 1 does not implement authentication or server-side authorization for data apply.
+
+## 3. Dependency verification
+
+No dependency upgrade or new direct package is assumed.
+
+Backend lockfile `apps/api/requirements.lock.txt` confirms the Stage 1 resolved direct/transitive environment, including:
+
+- FastAPI `0.165.2`
+- Pydantic `2.14.4`
+- Pydantic Settings `2.12.0`
+- SQLAlchemy `2.1.10`
+- Alembic `1.20.1`
+- Psycopg `3.3.9`
+- Celery `5.7.0`
+- Redis `7.1.0`
+- Uvicorn `0.41.0`
+- HTTPX `0.28.1`
+- Pytest `9.0.2`
+- Ruff `0.15.2`
+
+Frontend `apps/web/package.json` and `apps/web/package-lock.json` match:
+
+- React/React DOM `19.3.1`
+- Vite `8.4.1`
+- TypeScript `6.0.3`
+- Tailwind/Tailwind Vite plugin `4.3.5`
+- Redux Toolkit `2.16.0`
+- React Redux `9.3.1`
+- TanStack React Router `1.171.0`
+- React Hook Form `7.93.0`
+- Zod `4.6.7`
+- Lucide React `1.88.0`
+- Vitest `4.1.12`
+- Testing Library React `16.3.2`
+- ESLint `9.39.4`
+
+No package may be upgraded or added during Stage 2 unless the implementation itself fails a verified compatibility check and the owner approves a change. CSV parsing will use the Python standard library unless a manifest and compatibility review proves that a package is necessary. No pandas dependency is part of this plan.
+
+Corrected TanStack Router authority:
+
+- https://tanstack.com/router/latest/docs/framework/react/overview
+- https://tanstack.com/router/latest/docs/framework/react/guide/navigation
+
+## 4. Stage 2 objective
+
+Implement the BLVCVision basketball data core for canonical competitions, seasons, teams, players, fixtures and historical results/statistics, with:
+
+- strict versioned JSON and CSV intake
+- immutable raw import receipts stored outside PostgreSQL
+- original byte preservation
+- source/provenance metadata
+- Pydantic contract validation
+- domain and PostgreSQL validation
+- identity resolution and alias mapping
+- duplicate detection and conflict reports
+- staging/quarantine and operator preview
+- transactional canonical apply
+- data-quality reporting
+- a focused frontend for canonical browsing and import workflows
+
+This is a validated, reproducible basketball data foundation—not a live provider, model, odds engine or betting workflow.
+
+## 5. Scope
+
+### Included
+
+1. **Contracts**
+   - common import envelope
+   - historical-results contract
+   - canonical competition/season/team/player/fixture contracts
+   - source/provenance contract
+   - quality-report and quarantine contracts
+   - explicit additional-property policy
+
+2. **Data entities**
+   - competition/league
+   - season
+   - team and team aliases
+   - player and player aliases
+   - fixture
+   - fixture result
+   - team-game statistics
+   - player-game statistics
+   - data source
+   - raw dataset/import receipt
+   - immutable raw-file storage reference
+   - dataset snapshot
+   - import job/items
+   - quarantine items
+   - apply audit/revision record
+
+3. **Import pipeline**
+   - immutable receipt before parsing
+   - original file storage and SHA-256
+   - strict parse and Pydantic validation
+   - domain-rule validation
+   - identity resolution
+   - duplicate/conflict detection
+   - staging/quarantine
+   - read-only preview
+   - operator-controlled canonical apply
+   - quality summary
+
+4. **Invariants**
+   - UUID canonical IDs
+   - provider/external IDs preserved separately
+   - timezone-aware UTC timestamps
+   - distinct fixture teams
+   - competition/season/team context
+   - completed fixtures require verified result evidence
+   - valid range/relationship checks
+   - idempotent apply
+   - immutable raw lineage
+   - audit/revision on canonical changes
+   - no silent overwrite or delete correction
+
+5. **API**
+   - filtered/paginated canonical reads
+   - source registry
+   - dataset/import receipt, preview, quality and quarantine
+   - explicit staged apply under `/api/v1/vision/*`
+   - stable 4xx/409/422 semantics
+   - server-side apply authorization
+
+6. **Frontend**
+   - data-workspace routes
+   - canonical browsing/detail
+   - JSON/CSV import
+   - preview/quality/quarantine reporting
+   - loading/empty/partial/error states
+   - strict TypeScript and RTK Query contracts
+   - no model, odds or betting controls
+
+### Deferred
+
+- live/provider/API adapters
+- bookmaker/odds tables and snapshots
+- LLM/provider orchestration
+- dynamic research prompt generation
+- Stage 3 field-correction prompts and controlled merge
+- feature engineering and forecasts
+- betting markets, EV, paper tickets and settlement
+- provider scheduling automation
+- commercial tenancy
+
+## 6. Canonical basketball data contracts
+
+The existing approved sources are authoritative:
+
+- `docs/intelligence/JSON_CONTRACT_EXAMPLES.md`
+- `docs/intelligence/STATISTICAL_FEATURE_CATALOG.md`
+- `docs/04_DATABASE.md`
+- `docs/intelligence/DATA_CONTRACTS_AND_INGESTION.md`
+
+No new provider-specific basketball business rule will be invented. Where source coverage is incomplete, the field remains nullable/unavailable and is quarantined or marked unverified rather than guessed.
+
+### Fixture result
+
+Canonical fields:
+
+- `fixture_id`, UUID foreign key
+- `home_score`, non-negative integer
+- `away_score`, non-negative integer
+- `went_to_overtime`, boolean
+- `completed_at`, timezone-aware timestamp or null
+- `verification_status`
+- `source_ids`
+- `created_at`/`updated_at`, timezone-aware
+
+The existing contract supports:
+
+- `period_scores` as separate ordered arrays or period records for home and away
+- regular quarter period count of four, or a source-defined period list
+- overtime periods only when `went_to_overtime=true`
+- no inferred overtime flag merely from scheduled time
+
+Database and Pydantic rules:
+
+- scores >= 0
+- when period scores are supplied, each period score is non-negative
+- period count for home and away must match
+- overtime periods exist only for overtime fixtures
+- period totals may be compared with final scores only when a contract supplies complete periods
+- a completed fixture may not be silently inferred from a time cutoff
+- missing period or overtime detail is explicit null/unavailable, not fabricated
+
+### Team-game statistics
+
+Canonical relational fields derived from approved examples and the statistical catalog:
+
+- `fixture_id`
+- `team_id`
+- `field_goals_made`, integer
+- `field_goals_attempted`, integer
+- `three_pointers_made`, integer
+- `three_pointers_attempted`, integer
+- `free_throws_made`, integer
+- `free_throws_attempted`, integer
+- `offensive_rebounds`, integer or null
+- `defensive_rebounds`, integer or null
+- `total_rebounds`, integer or null
+- `assists`, integer or null
+- `steals`, integer or null
+- `blocks`, integer or null
+- `turnovers`, integer or null
+- `fouls`, integer or null
+- optional source/coverage metadata
+
+Database and Pydantic rules:
+
+- all counts >= 0
+- made <= attempted for field goals, three-pointers and free throws
+- offensive + defensive rebounds may equal or be reconciled with total rebounds only if the source contract supplies the three values; otherwise no derived relationship is asserted
+- team-game uniqueness is `(fixture_id, team_id)`
+- each team must belong to the fixture and side/home/away context
+- missing statistics remain null and add a completeness/warning entry
+
+Derived efficiency metrics remain out of Stage 2. Stage 2 stores only observed facts.
+
+### Player-game statistics
+
+Canonical relational fields derived from the statistical feature catalog:
+
+- `fixture_id`
+- `team_id`
+- `player_id`
+- `minutes`, decimal or null, in minutes, no binary float
+- `points`, integer or null
+- `field_goals_made/attempted`
+- `three_pointers_made/attempted`
+- `free_throws_made/attempted`
+- `offensive_rebounds`, `defensive_rebounds`, `total_rebounds`
+- `assists`, `steals`, `blocks`, `turnovers`, `fouls`
+- source/coverage metadata
+
+Rules:
+
+- player belongs to team/fixture context
+- minutes >= 0 and within the configured period/game-specific supported range; no standard minutes assumption is made for overtime
+- counts >= 0
+- made <= attempted for shooting fields
+- uniqueness `(fixture_id, team_id, player_id)`
+- position/size, usage, on/off, plus/minus and derived impact remain nullable or out-of-scope where not expressly imported
+- missing and unavailable statistics are null/unavailable with source lineage; no zero is substituted
+
+### Verification states
+
+There are separate states:
+
+- import/receipt state: `received`, `parsing`, `staged`, `applied`, `failed`
+- record validation state: `imported`, `valid` or `staged`, `quarantined`
+- canonical result verification: `unverified`, `verified`
+
+The JSON contract's `verification_status: "verified"` remains valid. Source evidence and verification status are preserved separately. `confirmed` is not introduced unless an approved correction or later reconciliation contract adds it. It is not appropriate to represent a result as verified solely because an import was accepted.
+
+### Canonical storage
+
+Canonical facts use typed SQLAlchemy/PostgreSQL columns. JSONB is limited to explicit raw payload/audit/unsupported extension storage and is not a replacement for canonical fixture/statistic fields.
+
+## 7. Immutable raw import storage
+
+The platform storage abstraction is planned but not yet implemented. Stage 2 will add a local filesystem implementation for the existing modular-monolith architecture.
+
+Implementation:
+
+- add an isolated Compose named volume `nexus_raw_import_data`
+- mount it on `nexus-api` at `/var/lib/nexus/raw-imports`
+- no host bind mount is required for the local-first release
+- do not place raw files in PostgreSQL or the source tree
+- store original filename and generated storage key in PostgreSQL
+- generated storage key uses a UUID and suffix, never the original filename
+- use a nested UUID-safe key layout if needed
+- follow existing fail-closed, no-unbounded-resource behavior
+
+For an upload:
+
+1. read the bytes with a size limit
+2. calculate SHA-256 over the exact bytes
+3. validate declared media type and filename extension
+4. write atomically to the raw-import volume
+5. persist the storage reference, hash, byte length and media metadata in the import transaction
+6. parse a copy only after the raw receipt succeeds
+
+Supported initial formats:
+
+- `application/json` / `.json`
+- `text/csv` / `.csv`
+
+The plan proposes a conservative implementation default of 10 MiB per file and 10,000 records per dataset. These limits are implementation guardrails, not a claim that they are already owner-approved, and will be recorded in configuration and tests. No smaller or larger limit will be silently changed after implementation.
+
+Retention:
+
+- no automatic deletion of raw imports
+- audit/provenance/quality history is retained
+- a future retention policy requires owner approval
+- backup policy covers raw volume and PostgreSQL metadata; a backup is not complete without the raw archive
+- restore documentation is required if Stage 2 changes backup scope
+
+Safe path handling:
+
+- original filenames are metadata only
+- path separators, control characters and basename tricks are rejected or stripped
+- storage paths come from generated UUID keys, never operator filename strings
+- direct API retrieval is not required unless a later verified contract approves it
+
+## 8. Result verification and apply security
+
+### Verification evidence
+
+Preserve:
+
+- source identity
+- source URL/reference where legally available
+- published/retrieved timestamps
+- raw receipt/hash
+- import job/dataset ID
+- record-level source IDs
+- verification status
+- audit actor/action/time
+
+`imported` and `validated` are pipeline states. Canonical `verification_status` remains `unverified` or `verified`. Stage 2 must not expose an unverified result as verified.
+
+### Apply security boundary
+
+Stage 1 has private localhost services but no authentication, authorization or server-side permission for apply.
+
+To avoid adding a framework or silently relying on hidden frontend controls, the Stage 2 plan identifies the smallest safe solution:
+
+- add a server-side local operator action capability for data apply
+- require an explicit local operator secret/configured capability from environment configuration
+- accept or reject apply based on this server-side policy before any transaction
+- require an explicit apply request and confirmation in the API payload
+- do not rely on a frontend button, source-IP check or hidden route
+- record actor/configuration identity where available and the action/audit time
+- keep preview, quarantine and canonical reads available within the existing local-only boundary
+
+This is not a new public authentication system or framework. The exact secret mechanism is a Stage 2 pre-implementation security decision and must be implemented consistently with `.env.example` and no plaintext secret in documentation.
+
+If the owner does not approve this smallest action-capability boundary, the plan requires a genuine blocker report and canonical apply remains disabled; the repository must not expose an unprotected apply endpoint.
+
+The frontend must send the apply confirmation through the API but must not be the only enforcement mechanism.
+
+## 9. Import transaction and idempotency
+
+### Preview
+
+- read-only
+- creates no canonical row
+- may create a preview report snapshot in memory or persist a non-canonical preview record
+- never writes staged canonical facts merely as a side effect
+- raw receipt creation occurs only when an import is submitted, not previewed from uploaded bytes
+
+### Validation and quarantine
+
+- JSON/CSV parsing first
+- Pydantic strict validation second
+- domain validation third
+- identity/duplicate/conflict resolution fourth
+- valid independent records stage independently
+- invalid records quarantine at exact JSON Pointer field paths
+- no partially applied logical fixture/result/statistics record
+
+### Canonical apply transaction
+
+The exact boundary is a service-level SQLAlchemy `Session.begin()` unit:
+
+1. verify apply capability
+2. load and lock the selected import/records
+3. revalidate the source and dataset snapshot
+4. recheck duplicate/conflict state
+5. stage canonical identities and facts
+6. write audit/revision records
+7. mark import items applied
+8. commit once
+
+Any exception before commit triggers rollback. The raw file and raw receipt remain because they are a submitted import fact, not part of the canonical apply side effect. No external HTTP, Redis or Celery call occurs inside the database transaction.
+
+### Idempotency and concurrency
+
+- `dataset_id` and a configured idempotency key are stable identifiers
+- repeat apply detects prior apply and returns the existing result or conflict
+- unique constraints enforce provider/fixture/stat identity
+- selected apply records use row locks or optimistic version checks
+- concurrent apply cannot create duplicates or mix stale identities
+- out-of-date preview cannot bypass revalidation
+- interrupted staging/apply has a durable job/item state and predictable retry
+
+## 10. Implementation batches
+
+### Batch 1 — Contract and migration foundation
+
+1. Add BLVCVision domain package structure.
+2. Add strict Pydantic contracts separate from ORM models.
+3. Add SQLAlchemy models and typed imports.
+4. Add raw-import storage metadata tables and local storage interface.
+5. Create/review Stage 2 Alembic migration.
+6. Add named PostgreSQL constraints/indexes.
+7. Add test database/setup fixtures.
+
+Exit:
+
+- migration upgrades/downgrades
+- head/current verified
+- invalid rows fail constraints
+- contract tests cover required/typed/unknown fields
+- raw storage metadata can reference exact file content
+
+### Batch 2 — Raw import and validation pipeline
+
+1. Implement size/media/filename validation.
+2. Implement atomic raw-file receipt and SHA-256.
+3. Implement JSON/CSV parsing.
+4. Implement strict envelope and historical contract validation.
+5. Implement source lineage/snapshot creation.
+6. Implement quality report and exact quarantine JSON Pointers.
+7. Implement valid independent staging and logical-record rejection.
+
+Exit:
+
+- original JSON/CSV bytes can be restored/read by storage key
+- one valid preview succeeds read-only
+- partial data separates valid and quarantined records
+- malformed input leaves no canonical data
+
+### Batch 3 — Identity and canonical reconciliation
+
+1. Resolve competition/season.
+2. Resolve team/player aliases.
+3. Resolve fixture identity.
+4. Apply fixture/result/team/player stats in a transaction.
+5. Verify evidence and verification status.
+6. Add duplicate/conflict/alias reports.
+7. Implement apply audit and revision records.
+
+Exit:
+
+- aliases resolve safely
+- conflicts are reported
+- no fuzzy merge is silent
+- fixture/result/stat constraints pass
+- missing stats remain explicit null/unavailable
+
+### Batch 4 — API
+
+1. Register vision routers.
+2. Add paginated canonical reads.
+3. Add receipt/preview/quality/quarantine endpoints.
+4. Add explicit apply endpoint with server-side capability.
+5. Add Pydantic response models and stable status behavior.
+6. Add API/OpenAPI tests.
+
+Exit:
+
+- endpoint contracts pass
+- preview is read-only
+- apply replay/conflict is safe
+- ORM entities are not exposed
+- apply is blocked without server capability
+
+### Batch 5 — Frontend data workspace
+
+1. Add canonical browsing and import routes.
+2. Add strict TypeScript API types/RTK Query endpoints.
+3. Add existing-BLVC-UI list/detail panels.
+4. Add JSON/CSV import controls.
+5. Render preview, quality, quarantine and apply confirmation.
+6. Add loading/empty/partial/error states.
+7. Add interaction/accessibility tests.
+
+Exit:
+
+- route/typecheck/lint/test/build pass
+- apply requires explicit confirmation and server enforcement
+- quarantine field paths are readable
+- no future-stage controls appear
+
+### Batch 6 — Integration verification and documentation
+
+1. Run migration downgrade/upgrade and constraint tests.
+2. Run backend unit/integration/API tests and Ruff/static checks.
+3. Run frontend unit/interaction tests/typecheck/lint/build.
+4. Run Compose startup, storage and HTTP smoke checks.
+5. Update implementation and tracking docs with verified evidence.
+6. Produce Stage 2 completion report and handover.
+
+## 11. Test matrix
+
+Contract:
+
+- missing/unsupported schema
+- required dataset fields
+- timezone-naive timestamps
+- unknown properties
+- enum and range behavior
+- fixture period/final score consistency
+- team/player shooting made<=attempted
+- missing vs unavailable values
+- logical-record atomicity
+
+Database:
+
+- migration upgrade/downgrade/base/head
+- FK/unique/check constraints
+- fixture team/context
+- completed result verification
+- one result per fixture
+- team/player/game-stat uniqueness
+- aliases/conflicts
+- idempotency
+- apply rollback
+- concurrent apply
+
+Import:
+
+- valid/minimal historical JSON
+- valid CSV
+- malformed JSON/CSV
+- unsupported media/extension
+- size limit
+- exact filename/byte preservation
+- SHA-256 match
+- source timestamps
+- quarantine JSON Pointer
+- duplicate retry
+- conflict no silent merge
+- quoted CSV fields
+- interrupted apply/staging
+
+API:
+
+- canonical pagination/filter/detail
+- stable status codes
+- read-only preview
+- apply capability denied/success/repeat/conflict
+- quarantine report
+- OpenAPI
 
 Frontend:
 
-- Vitest.
-- React Testing Library.
-- strict `tsc --noEmit`.
-- ESLint.
-- production Vite build.
-- optional Playwright only after shell routes are stable; do not make it a Stage 1 dependency unless browser smoke is needed.
+- route rendering
+- loading/error/empty/partial
+- file selection/request shape
+- explicit apply confirmation
+- quarantine fields
+- filters/pagination
+- responsive/accessibility behavior
 
-Docker:
+Runtime:
 
-- `docker compose config`.
-- read-only conflict inspection.
-- health/liveness/readiness distinction.
-- prove API liveness while PostgreSQL is stopped and distinguish the API as live but database not ready.
-- prove Redis outage leaves core API/database readiness green or explicitly degraded according to the endpoint contract, while Redis availability endpoint reports unavailable.
-- prove overall API readiness does not report dead for an unavailable optional worker if core API/database requests remain functional.
-- start/stop/restart smoke.
-- isolated-network DNS/connectivity checks.
+- clean Compose config/build/start
+- migration before API
+- raw volume present and retained across API restart
+- PostgreSQL constraints
+- health behavior
+- no extra host port
+- no old-project resource changed
 
-Every test command, counts and outcomes will be recorded in the Stage 1 report. Skipped checks will remain explicitly skipped.
+## 12. Acceptance criteria
 
-## 8. Documentation plan
+Stage 2 passes only if all are true:
 
-During implementation update:
+1. migration upgrades/downgrades in isolated Nexus PostgreSQL
+2. canonical competition/season/team/player/fixture records have typed API contracts
+3. JSON and CSV historical data import through strict sample files
+4. original JSON/CSV bytes are retained in the Stage 2 raw storage and SHA-256 match
+5. source/publication/retrieval and `data_as_of` lineage remain queryable
+6. valid records stage while invalid records quarantine without partial logical-record apply
+7. duplicate replay is idempotent and constrained
+8. identity conflicts are reported and not silently merged
+9. fixture, result and team/player stat ranges/relationships pass DB/service tests
+10. missing/unavailable statistics remain explicit null/unavailable
+11. quality reports show completeness, errors, warnings and counts
+12. preview and apply are separate; apply is server-authorized and audit recorded
+13. frontend browse/import/preview/quarantine/apply confirmation flows pass tests/build
+14. backend tests/Ruff/static checks and frontend checks pass
+15. Compose and raw-volume HTTP smoke checks pass
+16. no old BlvcEnterprise resource changed
+17. documentation reflects only implemented/verified behavior
+18. owner and ChatGPT accept Stage 2
 
+## 13. Dependencies and sequencing
+
+Dependencies:
+
+- accepted Stage 1 shell
+- PostgreSQL/Alembic/SQLAlchemy baseline
+- FastAPI/Pydantic
+- React/RTK Query/TanStack Router
+- Compose isolation
+- locked direct/transitive package versions
+- raw-storage and apply-security decisions
+
+Sequence:
+
+1. contracts/migration/storage
+2. raw receipt/parse/validate/quarantine
+3. identity/canonical apply/audit
+4. API and server-side apply capability
+5. frontend
+6. integration verification
+7. docs/report/handover
+
+No provider adapter or Stage 3 correction behavior precedes this sequence.
+
+## 14. Authoritative dependency sources
+
+- Pydantic strict mode: https://docs.pydantic.dev/latest/concepts/strict_mode/
+- SQLAlchemy sessions: https://docs.sqlalchemy.org/en/20/orm/session_basics.html
+- Alembic tutorial: https://alembic.sqlalchemy.org/en/latest/tutorial.html
+- PostgreSQL constraints: https://www.postgresql.org/docs/current/ddl-constraints.html
+- TanStack Router navigation: https://tanstack.com/router/latest/docs/framework/react/guide/navigation
+
+Repository owner decisions and approved documents remain authoritative.
+
+## 15. Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Ambiguous team/player identity | external-ID context, aliases, conflicts, no fuzzy silent merge |
+| Partial apply | logical-record staging and one service transaction |
+| Retry duplicates | idempotency/dataset keys and unique constraints |
+| Coercion corruption | strict Pydantic and PostgreSQL checks |
+| Timezone ambiguity | timezone-aware ISO-8601 and UTC storage |
+| Scheduled time mistaken for completion | verified status and result evidence required |
+| Missing canonical stats | explicit null/unavailable plus quality warning |
+| Score/period inconsistency | complete-period validation and non-negative checks |
+| Raw file loss | named volume, DB metadata, hash and backup coverage |
+| Unsafe filename/path | generated UUID keys and no original filename in filesystem paths |
+| Unprotected apply | server-side local operator capability and explicit confirmation |
+| Concurrent apply | locks/idempotency/unique constraints |
+| Provider licensing confusion | no provider adapter in Stage 2 |
+| Stage 3 scope creep | explicit excluded scope |
+
+## 16. Documentation requirements
+
+On implementation:
+
+- `docs/08_PROJECT_IMPLEMENTATION.md`
+- backend/frontend/database/API/runbook module references
+- applicable data-contract/JSON/statistical specs
 - `docs/tracking/CURRENT_STAGE.md`
 - `docs/tracking/BUILD_TRACKER.md`
-- `docs/tracking/DECISION_LOG.md` only for approved decisions
 - `docs/tracking/CHANGELOG.md`
-- `docs/tracking/KNOWN_ISSUES.md`
-- `docs/tracking/CAPABILITY_REGISTER.md`
-- `docs/08_PROJECT_IMPLEMENTATION.md`
-- `docs/implementation/DEPENDENCY_REGISTER.md`
-- `docs/implementation/BACKEND_MODULE_MAP.md`
-- `docs/implementation/FRONTEND_MODULE_MAP.md`
-- `docs/implementation/API_REFERENCE.md`
-- `docs/implementation/DATABASE_REFERENCE.md`
-- `docs/implementation/VERIFIED_RUNBOOK.md`
-- `docs/operations/DEPLOYMENT_AND_DOCKER.md`
-- `docs/operations/RESOURCE_MANAGEMENT.md`
+- capability/known-issues records
+- `docs/tracking/DECISION_LOG.md` only for approved decision changes
+- Stage 2 completion report
+- Stage 2 handover
 
-Create:
+Documentation includes only implemented and verified behavior.
 
-- `docs/tracking/stage-reports/STAGE_1_REPORT_YYYY-MM-DD.md`
-- `docs/tracking/handovers/STAGE_1_HANDOVER.md`
+Repository plan-copy workflow after approval:
 
-The report will include objective, implementation summary, file inventory, runtime behavior, API/frontend/database/Docker changes, dependency sources, exact commands/results, security/integrity/resource analysis, known issues, deviations and next action.
+- replace `docs/tracking/IMPLEMENTATION_PLAN.md`
+- do not append/retain the old Stage 1 plan in that temporary file
+- do not move/delete/rename the native plan
+- update Stage 1 acceptance and Stage 2 planning status in tracking
 
-The handover will be self-contained and include identity, five souls, current stage, accepted decisions, files, tests, failures, unresolved work, acceptance status and next authorized task.
+## 17. Cleanup assessment
 
-Agent workflow documentation must also state:
+The planning inspection found no identified temporary/intermediate Stage 1 implementation artifacts in `node_modules`, `dist`, temp/cache, backup or log patterns. Stage 1 source, tests, migration, lockfiles, reports and handovers are required evidence and must not be deleted.
 
-- The native VS Code `plan.md` is the agent's working implementation plan.
-- `docs/tracking/IMPLEMENTATION_PLAN.md` is a temporary, complete convenience copy for owner/ChatGPT review.
-- Every plan revision updates both copies exactly.
-- The temporary file contains only the current stage plan, never append-only history.
-- After Stage 1 is accepted and closed, remove or neutralize the temporary file rather than preserving it as an archive.
-- The next stage plan replaces the temporary file with the complete next plan.
-- Every stage begins in a new VS Code AI agent chat session.
-- The new session must inspect repository documentation and the latest handover itself and must not rely on prior-session memory.
+No cleanup will be performed in planning or implementation unless owner-authorized close-out rules identify it after verification.
 
-## 9. Risks and mitigations
+## 18. ChatGPT review checklist
 
-- Accidental old-resource reuse: unique project/networks/volumes/DB credentials, explicit no-mount policy and read-only preflight.
-- Resource pressure: one worker, concurrency 1, no Beat unless required, no ML stack, no Ollama.
-- Dependency churn: exact pins and lockfiles after setup matrix; TypeScript 7 not default.
-- Docker tag drift: minor tags and immutable amd64 digests recorded.
-- Secret leakage: `.env.example` placeholders only, no real secrets in docs or logs.
-- Migration risk: no startup migration and disposable database tests.
-- Scope creep: no prediction, ingestion, betting, ML or other-soul logic.
-- Readiness confusion: separate liveness and readiness semantics.
-- Documentation false claims: implementation maps/report only updated after evidence.
+Before implementation authorization, verify:
 
-## 10. Unresolved questions
-
-No genuine owner decision is required to start the proposed foundation.
-
-Potential verification items, not blocker questions:
-
-- Final exact minor PostgreSQL/Redis tags and Docker digests remain UNVERIFIED until setup has registry access.
-- Final TypeScript major remains setup-matrix-dependent.
-- Beat inclusion should remain omitted until a scheduled Stage 1 requirement is accepted.
-- Pyproject lock mechanism should use uv or pip-tools only after setup compatibility/clean-install testing.
-
-## Recommended implementation sequence
-
-1. Batch 1: isolation/tracking.
-2. Batch 2: backend runtime.
-3. Batch 3: PostgreSQL/Alembic.
-4. Batch 4: Redis/Celery.
-5. Batch 5: frontend shell.
-6. Batch 6: soul registry.
-7. Batch 7: integration smoke and documentation.
-
-Frontend Batch 5 can begin after the API contract shell exists and may run independently of database/migration work, but the final integration batch remains sequential.
-
-## Plan readiness
-
-The Stage 1 plan is ready for technical review. It is not implementation authorization and no repository or environment changes have been made.
+- actual lockfile versions match the plan
+- TanStack Router reference is corrected
+- canonical field definitions match existing specifications
+- raw storage behavior preserves original bytes
+- preview/apply/idempotency/concurrency requirements are complete
+- verification evidence/status is distinguished from pipeline state
+- apply has a server-side local operator capability
+- provider adapters and Stage 3 correction behavior remain excluded
+- no package/UI/architecture change is silently introduced

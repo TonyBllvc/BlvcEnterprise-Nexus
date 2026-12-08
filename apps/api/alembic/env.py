@@ -5,6 +5,7 @@ from sqlalchemy import engine_from_config, pool
 
 from nexus.core.config import get_settings
 from nexus.infrastructure.db.base import Base
+import nexus.souls.vision.models  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

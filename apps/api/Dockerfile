@@ -17,6 +17,7 @@ COPY apps/api/src ./src
 COPY apps/api/tests ./tests
 COPY apps/api/pytest.ini ./pytest.ini
 RUN mkdir -p /app/.pytest_cache /app/.ruff_cache && chown -R nexus:nexus /app
+RUN mkdir -p /var/lib/nexus/raw-imports && chown -R nexus:nexus /var/lib/nexus
 
 ENV PYTHONPATH=/app/src
 
