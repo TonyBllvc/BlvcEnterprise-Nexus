@@ -4,16 +4,16 @@
 
 ## Current verified implementation
 
-- Status: Stage 1 accepted. Stage 2 implementation complete and pending external owner/ChatGPT acceptance.
+- Status: Stage 1 accepted. Stage 2 remediation implemented and verified; owner/ChatGPT acceptance pending.
 - Source code: Nexus backend and frontend source implemented.
 - Backend: FastAPI/Pydantic/SQLAlchemy/Alembic/Celery foundation implemented.
 - Frontend: React/Vite/TypeScript/Tailwind/Redux Toolkit/TanStack Router shell implemented.
-- Database schema/migrations: PostgreSQL 18 baseline migration `20261206_0001` implemented and verified.
+- Database schema/migrations: PostgreSQL 18 baseline `20261206_0001`, Stage 2 core `20261208_0002`, and forward remediation `20261210_0003` implemented and verified.
 - Docker Compose: Isolated `blvcenterprise-nexus` services, network and volumes implemented.
-- Tests: Backend 4 passing; frontend 1 passing; typecheck/lint/build passing.
+- Tests: Backend 76 passing; frontend 2 passing; typecheck/lint/build passing.
 - Stage 0: Accepted.
 - Stage 1: Accepted.
-- Stage 2: Implemented and verified; external acceptance pending.
+- Stage 2: Remediation implemented and verified; external acceptance pending.
 - Tracking foundation: Stage report and handover directories created; permanent new-session workflow documented; temporary implementation plan synchronized.
 
 ## Update format after each accepted stage

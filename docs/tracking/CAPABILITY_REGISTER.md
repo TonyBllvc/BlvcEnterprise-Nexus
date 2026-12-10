@@ -8,8 +8,10 @@ Legend: Planned · In progress · Implemented · Tested · Verified · Accepted 
 | Five-soul registry | Implemented / Tested / Verified |
 | BLVCVision basketball product | Implemented / Tested / Verified / External acceptance pending |
 | CourtVision prediction engine | Planned |
-| Basketball JSON/CSV import and raw receipts | Implemented / Tested / Verified |
-| Canonical basketball reconciliation and apply audit | Implemented / Tested / Verified |
+| Basketball JSON/CSV import and raw receipts | Implemented / Tested / Verified / Durable read-back and orphan recovery |
+| Independent staging and exact-field quarantine | Implemented / Tested / Verified |
+| Source-aware identity reconciliation and operator decisions | Implemented / Tested / Verified |
+| Canonical basketball reconciliation and apply audit | Implemented / Tested / Verified / Atomic replay/concurrency |
 | Dynamic research prompts | Planned |
 | Field-level correction | Planned |
 | Basketball statistical models | Planned |

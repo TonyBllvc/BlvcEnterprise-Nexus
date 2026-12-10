@@ -31,3 +31,13 @@ Valid independent records may be staged while invalid records are quarantined. D
 ## Historical data
 
 Historical results are not sufficient for realistic historical betting backtests. Preserve pre-game odds snapshots and, where possible, time-stamped pre-game injury/availability and contextual information. Backtests without this context must be labelled limited.
+
+## Stage 2 remediation ingestion behavior
+
+- Raw bytes are received before parsing and are read back with SHA-256 and byte-length verification.
+- JSON and CSV converge on per-record staged/quarantined outcomes.
+- Valid independent records can stage while invalid records retain exact JSON Pointer paths.
+- Player statistics require explicit available lineup evidence.
+- Period scores persist only as typed period rows and are checked against final totals when complete periods are supplied.
+- Source and record lineage remain queryable through the source registry and lineage tables.
+- Contract-invalid imports retain immutable raw receipts and failed/quarantined state.

@@ -1,12 +1,12 @@
 # Current stage and session continuity
 
-Last updated: 2026-12-08
+Last updated: 2026-12-10
 
 ## Current state
 
 - Project: BlvcEnterprise Nexus v2.2.
-- Planning package: Stage 2 plan prepared and accepted for planning review.
-- Application code: Stage 1 implemented and verified.
+- Planning package: approved Stage 2 remediation plan synchronized byte-for-byte.
+- Application code: Stage 1 and Stage 2 remediation implemented and verified.
 - Current stage: Stage 2 — BLVCVision basketball data core.
 - Active product: BLVCVision (basketball).
 - Engine: CourtVision.
@@ -29,7 +29,7 @@ Last updated: 2026-12-08
 
 Stage 0 is accepted. Stage 1 is implemented, verified and accepted by the owner and ChatGPT.
 
-Stage 2 implementation is complete and under external review. The synchronized implementation plan remains at `docs/tracking/IMPLEMENTATION_PLAN.md`. Stage 2 is not formally accepted until the owner and ChatGPT review the completion evidence.
+Stage 2 remediation is complete and under owner/ChatGPT review. The working Nexus database is at `20261210_0003 (head)`. Stage 2 remains unaccepted until the completion evidence is reviewed.
 
 ## Stage 0 close-out review
 
@@ -38,7 +38,7 @@ Stage 2 implementation is complete and under external review. The synchronized i
 - Package lockfiles and Docker setup remain deferred to accepted setup work.
 - Stage 0 is accepted.
 - Stage 1 is accepted.
-- Stage 2 planning is complete; implementation is not authorized.
+- Stage 2 remediation R0-R7 completed with isolated backup/restore and integration evidence.
 
 ## Handoff inputs for a new ChatGPT session
 

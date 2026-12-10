@@ -25,4 +25,20 @@ docker compose exec nexus-api ruff check src tests
 docker compose exec nexus-api alembic current
 ```
 
+Stage 2 remediation verification:
+
+```powershell
+docker compose -f compose.yaml build nexus-api nexus-worker nexus-web
+docker compose -f compose.yaml run --rm --no-deps nexus-api alembic -c /app/alembic.ini upgrade head
+docker compose -f compose.yaml up -d nexus-api nexus-worker nexus-web
+docker compose -f compose.yaml exec -T nexus-api pytest -q
+docker compose -f compose.yaml exec -T nexus-api ruff check src tests
+docker compose -f compose.yaml exec -T nexus-api alembic current
+curl.exe -sS http://127.0.0.1:18000/health/live
+curl.exe -sS http://127.0.0.1:18000/health/ready/database
+curl.exe -sS -o NUL -w "%{http_code}\n" http://127.0.0.1:18080/vision/data
+```
+
+Verified result: Alembic `20261210_0003 (head)`, 76 backend tests passed, frontend tests/lint/typecheck/build passed, API and web smoke returned healthy/HTTP 200.
+
 All published host ports are bound to `127.0.0.1`. Never use broad Docker prune or old-project resource names.

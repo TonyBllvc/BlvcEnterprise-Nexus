@@ -31,3 +31,13 @@ Use Python Decimal and PostgreSQL NUMERIC for odds, stakes and settlement amount
 ## Critical failure
 
 On unknown integrity violation, freeze affected writes/settlement and enter safe mode. Preserve evidence, backup/restore only through verified procedures and require operator approval for destructive repair.
+
+## Stage 2 remediation transaction behavior
+
+- Apply uses a PostgreSQL advisory lock per operation key and a single SQLAlchemy transaction.
+- Raw receipt hash/length, staged items, identity decisions and canonical candidates are revalidated inside the transaction.
+- Canonical facts, revisions, lineage, item state, audit and operation outcome commit together.
+- Any exception before commit rolls back the complete apply unit.
+- A separate transaction records failed/interrupted state and recovery evidence only after rollback.
+- Failure-state persistence failure is surfaced as recovery-required and does not claim successful apply.
+- Exact replay returns the original successful operation result; changed operation keys/payload fingerprints conflict.

@@ -1,4 +1,5 @@
 from datetime import datetime
+from decimal import Decimal
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -101,6 +102,48 @@ class TeamStatistics(StrictModel):
         return self
 
 
+class PlayerStatistics(StrictModel):
+    player_id: str
+    team_id: str
+    lineup_status: Literal["available", "unverified", "unavailable"] = "unverified"
+    minutes: Decimal | None = Field(default=None, ge=0)
+    points: int | None = Field(default=None, ge=0)
+    field_goals_made: int | None = Field(default=None, ge=0)
+    field_goals_attempted: int | None = Field(default=None, ge=0)
+    three_pointers_made: int | None = Field(default=None, ge=0)
+    three_pointers_attempted: int | None = Field(default=None, ge=0)
+    free_throws_made: int | None = Field(default=None, ge=0)
+    free_throws_attempted: int | None = Field(default=None, ge=0)
+    offensive_rebounds: int | None = Field(default=None, ge=0)
+    defensive_rebounds: int | None = Field(default=None, ge=0)
+    total_rebounds: int | None = Field(default=None, ge=0)
+    assists: int | None = Field(default=None, ge=0)
+    steals: int | None = Field(default=None, ge=0)
+    blocks: int | None = Field(default=None, ge=0)
+    turnovers: int | None = Field(default=None, ge=0)
+    fouls: int | None = Field(default=None, ge=0)
+
+    @field_validator("minutes", mode="before")
+    @classmethod
+    def parse_minutes(cls, value: object) -> object:
+        if isinstance(value, (int, float, str)):
+            return Decimal(str(value))
+        return value
+
+    @model_validator(mode="after")
+    def validate_shooting(self) -> "PlayerStatistics":
+        if self.lineup_status != "available":
+            raise ValueError("player lineup evidence must be available")
+        for made, attempted, name in (
+            (self.field_goals_made, self.field_goals_attempted, "field goals"),
+            (self.three_pointers_made, self.three_pointers_attempted, "three-pointers"),
+            (self.free_throws_made, self.free_throws_attempted, "free throws"),
+        ):
+            if made is not None and attempted is not None and made > attempted:
+                raise ValueError(f"{name} made cannot exceed attempted")
+        return self
+
+
 class HistoricalFixture(StrictModel):
     id: str
     scheduled_at: datetime
@@ -109,6 +152,7 @@ class HistoricalFixture(StrictModel):
     status: Literal["scheduled", "delayed", "postponed", "in_progress", "suspended", "completed", "cancelled"]
     actual_result: FixtureResult | None = None
     team_statistics: dict[str, TeamStatistics] | None = None
+    player_statistics: list[PlayerStatistics] | None = None
     source_ids: list[str] = Field(default_factory=list)
 
     @field_validator("scheduled_at", mode="before")
@@ -131,6 +175,10 @@ class HistoricalFixture(StrictModel):
             raise ValueError("completed fixtures require an actual_result")
         if self.status != "completed" and self.actual_result is not None:
             raise ValueError("scheduled or incomplete fixtures cannot contain an actual_result")
+        if self.player_statistics is not None:
+            valid_team_ids = {self.home_team_id, self.away_team_id}
+            if any(item.team_id not in valid_team_ids for item in self.player_statistics):
+                raise ValueError("player statistics team must be a fixture participant")
         return self
 
 

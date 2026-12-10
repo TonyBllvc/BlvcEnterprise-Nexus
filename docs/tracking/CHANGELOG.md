@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-10 — Stage 2 remediation completed
+
+- Added forward-only migration `20261210_0003` with fixture participant triggers, result/period consistency, lineage, import items, reconciliation, operations, revisions, corrections and orphan records.
+- Added durable raw storage with atomic publication, fsync, read-back hash/length verification and orphan reconciliation.
+- Added per-record JSON/CSV staging, exact JSON Pointer quarantine and player/period persistence contracts.
+- Added source-aware alias resolution and explicit operator reconciliation decisions.
+- Added transactional apply, advisory-lock concurrency, exact replay, rollback and separate failure-state persistence.
+- Added remediation API routes and frontend record, decision, operation and recovery surfaces.
+- Passed R0 backup/restore gate, isolated migration/data tests, 76 backend tests, frontend tests/lint/typecheck/build and live runtime smoke.
+- Stage 2 remains pending owner/ChatGPT acceptance.
+
 ## 2026-12-08 — Stage 2 planning revision completed
 
 - Recorded Stage 1 acceptance by the owner and ChatGPT.

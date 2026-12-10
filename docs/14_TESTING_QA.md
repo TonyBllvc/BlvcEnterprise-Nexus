@@ -51,3 +51,17 @@ Simulate provider outage, worker crash, Redis outage, database outage, invalid i
 ## 7. Completion evidence
 
 Record exact commands, test counts, pass/fail, environment and known limitations. Never report skipped/unavailable tests as passed. The owner reviews stage reports before acceptance.
+
+## 8. Stage 2 remediation evidence
+
+- Isolated PostgreSQL constraint matrix: 42 passed.
+- Storage/API integration matrix: 13 passed.
+- Staging/contract matrix: 17 passed.
+- Reconciliation matrix: 5 passed.
+- Apply transaction/concurrency matrix: 6 passed.
+- Full backend suite: 76 passed.
+- Frontend tests: 2 passed.
+- Ruff, compileall, TypeScript, ESLint and production build passed.
+- R0 backup/independent checksum/isolated restore passed.
+- R7 isolated restore from the R0 dump and full-suite rerun passed.
+- Working database forward migration reached `20261210_0003 (head)`; no working-database downgrade was run.

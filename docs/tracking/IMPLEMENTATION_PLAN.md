@@ -1,720 +1,786 @@
-# Stage 2 Implementation Plan — BLVCVision Basketball Data Core
+# Stage 2 Remediation Implementation Plan
 
-## 1. Planning state
+## 1. Authorization and scope
 
 - Project: BlvcEnterprise Nexus v2.2
-- Stage: Stage 2 — BLVCVision basketball data core
-- Planning status: complete revised plan for ChatGPT review
-- Implementation status: not started and not authorized
-- Stage 1 status: accepted by the owner and ChatGPT
-- Stage 2 implementation: blocked until a later explicit authorization
-- Architecture: modular monolith; FastAPI/Pydantic; SQLAlchemy/PostgreSQL/Alembic; Celery/Redis retained; React/Vite/TypeScript/Tailwind/Redux Toolkit/TanStack Router
+- Active product: BLVCVision / CourtVision
+- Stage: remediation of Stage 2 — BLVCVision basketball data core
+- Stage 2 status: not accepted
+- Stage 3 status: not authorized
+- This plan is planning only. No implementation or source/document mutation is authorized.
+- The working database, Docker volumes, network, containers and resources belonging to the old application remain untouched.
+- Never run `alembic downgrade base` against the working database.
+- Never reset, recreate or delete the working database, Nexus/PostgreSQL volume, raw-import volume or existing records.
+- Implementation must begin only after ChatGPT and owner approval.
+- The remediation migration is forward-only for every working-database operation.
+- Preserve `20261206_0001_initial_baseline.py` and `20261208_0002_vision_data_core.py` unchanged.
+- Never use an Alembic downgrade, table drop or database reset as an implementation or recovery strategy.
 
-This plan replaces the previous temporary Stage 1 plan in `docs/tracking/IMPLEMENTATION_PLAN.md` once implementation authorization is granted. Historical Stage 1 reports and handovers remain unchanged.
+## 2. Verified current implementation state
 
-## 2. Review inputs and repository findings
+The following is established from repository files and read-only runtime inspection:
 
-Read before planning:
+- Stage 1 is documented as accepted.
+- Stage 2 migration `20261208_0002` is the current Alembic head.
+- Stage 2 migration revision adds competitions, seasons, teams, aliases, players, fixtures, fixture results, team/player game statistics, raw-import metadata and apply audit tables.
+- The working Nexus PostgreSQL container and Compose project are isolated under `blvcenterprise-nexus`.
+- Read-only inspection returned revision `20261208_0002 (head)`.
+- Read-only row counts on 2026-12-08 were zero for every Stage 2 canonical, raw-import and audit table.
+- The raw-import named volume exists with name `blvcenterprise-nexus_raw_import_data`.
+- Backend modules exist at `apps/api/src/nexus/souls/vision/{contracts,models,service,storage,auth,api}.py`.
+- Frontend data workspace/API modules exist under `apps/web/src/souls/vision/` and `apps/web/src/shared/api/visionApi.ts`.
+- Tests are presently minimal: contract/timestamp/parse, authorization lookup and frontend workspace tests.
+- The completion report/handover claim 10 passing backend tests and live smoke evidence, but the report is not evidence that the remediation requirements below are implemented.
 
-- `README.md`
-- `docs/06_AGENTS.md`
-- `docs/tracking/CURRENT_STAGE.md`
-- `docs/tracking/BUILD_TRACKER.md`
-- `docs/tracking/DECISION_LOG.md`
-- Stage 1 completion report and handover
-- `docs/01_PRD.md`
-- `docs/03_ARCHITECTURE.md`
+## 3. Historical downgrade investigation
+
+### Known
+
+- Stage 1 migration `20261206_0001` is the baseline revision and creates/drops only `platform_health_probe`.
+- Stage 2 migration `20261208_0002` declares `down_revision = "20261206_0001"`.
+- Its `downgrade()` drops every Stage 2 table in dependency-safe reverse order.
+- The migration therefore means that a completed downgrade to base deletes Stage 2 table definitions and all data in those tables. An upgrade recreates empty Stage 2 tables.
+- Completion evidence states that `alembic downgrade base; alembic upgrade head; alembic current` was run and ended at head.
+- The completion report states smoke rows and a raw file were removed after verification.
+- No repository backup, logical database dump, restore artifact, checksum manifest or downgrade log was found by file inspection.
+- Docker volume metadata confirms the PostgreSQL and raw-import volumes existed, but does not recover historical row contents.
+- No backup evidence was found for the pre-downgrade database state.
+
+### Not knowable from available evidence
+
+- The exact pre-downgrade row counts for every table.
+- Whether any real or smoke data existed before the downgrade.
+- Whether pre-downgrade canonical records, raw-import metadata or raw bytes were exported or preserved.
+- Whether row identities or audit history survived or were recreated.
+- Whether the downgrade produced a transient or persistent data loss beyond the rows later observed as zero.
+- Whether the downgrade operation was executed with a backup, and whether that backup still exists outside the repository.
+
+No historical row count or preservation claim will be made in remediation documentation unless the owner supplies verifiable backup/dump evidence or database artifacts with timestamps and checksums.
+
+## 4. Exact deficiencies and evidence
+
+### 4.1 Database constraints
+
+1. Team-game stats can reference a team that did not participate.
+   - Evidence: `vision_team_game_stat.fixture_id` and `team_id` are independent foreign keys in `20261208_0002_vision_data_core.py`; no composite FK or trigger checks the team against fixture home/away IDs.
+
+2. Player-game stats can reference invalid fixture/team/player combinations.
+   - Evidence: `vision_player_game_stat` has independent fixture, team and player foreign keys and no composite relationship constraint or trigger.
+
+3. Optional team/player statistical values have incomplete non-negative enforcement.
+   - Evidence: the migration has team shooting made/attempted checks only for the mandatory shooting fields, with no checks for optional rebounds, assists, steals, blocks, turnovers or fouls. Player game-stat has only a minutes check.
+
+4. Fixture/result status consistency is not enforced.
+   - Evidence: fixture status has an enum check, but no DB rule forbids a result for a non-completed fixture or requires a result for completed status.
+
+5. Result verification-state consistency is incomplete.
+   - Evidence: verification can be `unverified` or `verified`, but database rules do not relate verification evidence/completed-at/status or period consistency.
+
+6. Period/overtime facts are not persistable canonically.
+   - Evidence: Pydantic `FixtureResult.period_scores` exists, but no migration column/table persists period/overtime line items. Only `went_to_overtime` is stored.
+
+7. Relationship uniqueness and aliases need stronger reconciliation enforcement.
+   - Evidence: alias uniqueness is `(team_id, alias, source_id)` but PostgreSQL permits duplicate NULL `source_id` rows. Alias resolution is not implemented. Roster/membership or fixture-player-team relationships are absent.
+
+8. Result/source lineage is weak.
+   - Evidence: `vision_fixture_result.source_ids` is JSONB and is not a foreign-keyed source lineage model.
+
+### 4.2 Import and reconciliation
+
+1. Invalid envelope validation preserves no raw receipt.
+   - Evidence: `submit_import()` parses and validates before `RawImportStorage.write_atomic()` and returns 422 without creating a receipt.
+
+2. Independent valid-record staging/quarantine is absent.
+   - Evidence: Pydantic validation failure returns one envelope-level result and no per-record staged-valid/quarantined record model. The apply function requires `quarantine == []`.
+
+3. Aliases are defined but not resolved.
+   - Evidence: `TeamAlias` and `PlayerAlias` tables exist; `apply_import()` looks only at canonical `external_id` values and creates teams directly from submitted IDs.
+
+4. Canonical identity reconciliation is incomplete.
+   - Evidence: no competition alias, season alias, team conflict policy, player reconciliation, ambiguity report or operator decision workflow exists.
+
+5. Source lineage is incomplete.
+   - Evidence: no source-registry table or import-item provenance table is used. `FixtureResult.source_ids` is the only source reference and apply ignores `HistoricalResultsEnvelope.sources`.
+
+6. Player data contract is not applied.
+   - Evidence: `HistoricalFixture` has no player-statistics field and `apply_import()` never writes `vision_player_game_stat`.
+
+7. Period scores are validated but discarded.
+   - Evidence: `FixtureResult.period_scores` is Pydantic-only and `apply_import()` does not persist or reconcile it.
+
+### 4.3 Transaction and concurrency
+
+1. Logical-record atomicity is untested at database level.
+   - Evidence: apply loops in one SQLAlchemy transaction, but no focused rollback test proves canonical fixture/result/stat/audit changes all roll back together.
+
+2. Idempotency is incomplete for a missing key.
+   - Evidence: the audit unique constraint permits PostgreSQL NULL duplicate keys. Replay behavior is then driven primarily by raw state rather than a stable operation key.
+
+3. Replay is a conflict, not a completed idempotent result.
+   - Evidence: `apply_import()` returns 409 for prior audit/state instead of a stable replay response with the original outcome.
+
+4. Apply revalidation is insufficient.
+   - Evidence: existing fixtures are not rewritten or reconciled; stale or conflicting external identity submissions can produce DATA_CONFLICT or be ignored depending on code path.
+
+5. No durable item-level apply workflow exists.
+   - Evidence: there is no import item table, checkpoint state or interrupted-work recovery record.
+
+6. Authorization behavior is fail-closed but operator identity is coarse.
+   - Evidence: secret dependency runs before apply work and `actor="local-operator"` is recorded. It is safe as a capability check, but no distinct operator identity or approval record exists.
+
+### 4.4 Raw storage
+
+1. No read-back hash/byte-length verification.
+   - Evidence: `write_atomic()` calculates the hash and length from the in-memory input and never reads the target back.
+
+2. Database failure after file write can leave an orphan.
+   - Evidence: `submit_import()` writes storage before opening the database transaction and generic exception handling does not remove the newly written file.
+
+3. Duplicate receive leaves storage cleanup timing dependent on database state.
+   - Evidence: duplicate receive deletes only the newly written file after the database lookup, but concurrent submission/integrity races are not compensated.
+
+4. `temporary.replace(target)` does not guarantee durability.
+   - Evidence: storage has no file `fsync`, directory `fsync`, target collision guard or post-write read-back verification.
+
+5. Orphan reconciliation is absent.
+   - Evidence: no orphan scan/report/reconciliation endpoint or startup job exists.
+
+6. Contract-invalid raw imports are not receipted.
+   - Evidence: validation occurs before storage and no raw record/file exists for invalid JSON/CSV submissions.
+
+### 4.5 Tests and destructive evidence
+
+1. Existing tests do not establish isolated PostgreSQL constraint behavior.
+2. Existing tests do not create independent valid/quarantined record sets.
+3. Existing tests do not test concurrent apply or transaction rollback against canonical tables.
+4. Existing tests do not verify read-back raw hash/length or orphan recovery.
+5. Existing smoke cleanup allegedly removed canonical records and a raw file. That cleanup is not a repeatable or isolated test strategy.
+6. The completion report says migration downgrade/upgrade passed but does not provide a database backup and restore result.
+
+## 5. Required data model corrections
+
+Implement through a new forward migration only. Do not amend or rewrite the Stage 2 migration as a remediation shortcut without a migration review.
+
+### 5.1 Canonical period/result model
+
+Add a typed fixture-period table, or equivalent approved schema, containing:
+
+- fixture ID
+- period number or source-defined period type
+- home/away period scores
+- overtime flag derived from period type only when a source explicitly supplies it
+- source/import lineage
+- uniqueness `(fixture_id, period_number/type)`
+
+Keep `went_to_overtime` consistent with explicit period presence, not scheduled time.
+
+### 5.2 Provenance model
+
+Add source and lineage records that remain connected to:
+
+- raw imports
+- dataset/import items
+- fixture and fixture result revisions
+- team/player game-stat revisions
+- source publication/retrieval timestamps
+- verification evidence/status
+- applied canonical revision
+
+Do not rely only on JSONB arrays.
+
+### 5.3 Import workflow model
+
+Add:
+
+- import item/job row per logical record
+- item type
+- source record identity/pointer
+- validation state
+- staged canonical candidate IDs
+- quarantine reason/code and submitted value
+- ambiguity/conflict state
+- checkpoint/state transitions
+- attempts, timestamps and recovery information
+
+An import may be `received`, `parsing`, `staged`, `applied`, `partially_failed` or `failed`; state transitions must be constrained and auditable.
+
+### 5.4 Identity reconciliation model
+
+Add canonical external identity/alias tables with source-aware uniqueness and operator decisions. Proposed decisions require explicit values such as:
+
+- resolved canonical entity
+- ambiguous candidates
+- conflict reason
+- submitted alias/external ID
+- source/context
+- operator or policy decision
+- review time
+
+Aliases must not make a fuzzy match canonical without operator approval.
+
+### 5.5 Constraints
+
+At minimum, add:
+
+- Cross-table integrity design is mandatory for every relational requirement below. A plain `CHECK` constraint cannot inspect another table.
+- Completed-fixture/result consistency:
+  - implement a canonical result table keyed one-to-one by `fixture_id`;
+  - enforce the completed/non-completed distinction with a database constraint trigger or equivalent transaction-level invariant;
+  - recommended preferred design: the service applies fixture status and result in the same transaction, while a PostgreSQL constraint trigger validates the final fixture/status/result pair and rejects impossible writes;
+  - ordinary FKs enforce existence, the trigger is a design candidate for cross-row consistency, and a trigger must be covered by direct SQL and service tests;
+  - do not add only a Pydantic/service check as the database-level enforcement.
+- Team participation:
+  - add an explicit `vision_fixture_participant` table with at least `(fixture_id, team_id, side)`;
+  - `fixture_id` has a foreign key to `vision_fixture.id`;
+  - `team_id` has a foreign key to `vision_team.id`;
+  - `side` is constrained to exactly `home` or `away`;
+  - enforce exactly one row per side with `UNIQUE(fixture_id, side)`;
+  - enforce that a team cannot occupy both sides of the same fixture with `UNIQUE(fixture_id, team_id)`;
+  - require exactly one home row and exactly one away row for every canonical fixture, no third or unrelated side/team, and exact matches to `fixture.home_team_id`/`fixture.away_team_id`;
+  - implement this cross-table exact-set invariant with deferred PostgreSQL constraint triggers on both `vision_fixture` and `vision_fixture_participant`, configured `DEFERRABLE INITIALLY DEFERRED`;
+  - the trigger validation will count the participant rows, verify one home and one away, verify the home participant team is exactly `fixture.home_team_id`, verify the away participant team is exactly `fixture.away_team_id`, and verify the teams are different;
+  - because fixture creation and participant creation occur in the same transaction, deferred triggers permit both inserts before validating the final committed state;
+  - fixture insert/update, participant insert/update/delete and participant team/side changes must all run the same deferred validation before commit;
+  - fixture update of home/away team or delete must revalidate or be blocked before an inconsistent state can remain;
+  - add `ON DELETE RESTRICT` for fixture and team participants where appropriate so direct deletes cannot remove one side of an existing invariant without explicit supported reconciliation;
+  - add composite foreign keys `(fixture_id, team_id)` from team-game/player-game stat tables to `vision_fixture_participant(fixture_id, team_id)`; ordinary uniqueness and FKs ensure game-stat rows refer to participating teams;
+  - no additional participant row may be inserted, even for an otherwise valid team, because exactly-one-side uniqueness and the deferred exact-set trigger reject it.
+- Player/team/fixture membership:
+  - add an explicit roster/membership or fixture-lineup table with `(fixture_id, team_id, player_id)` and source/coverage state;
+  - player-game-stat must use a composite FK `(fixture_id, team_id, player_id)` when PostgreSQL relationship data is available;
+  - absent or unverified roster evidence must quarantine or mark unavailable rather than inventing membership;
+  - if the approved contract cannot establish roster membership, add a dedicated exact relationship table and require it for player-stat apply.
+- Ordinary FKs, unique constraints and scalar CHECK constraints remain required for existence, uniqueness and non-negative/shooting ranges.
+- Any trigger, trigger function or deferred constraint must be isolated, migration-reviewed, tested for insert/update/delete paths and documented as to why ordinary FKs/checks are insufficient.
+- non-negative checks for every optional count and decimal player minutes.
+- player shooting made <= attempted checks where both fields are present.
+- team/player total-rebound consistency only when source contract supplies all required fields; otherwise mark unavailable and do not derive silently.
+- fixture status/result consistency:
+  - completed fixture requires exactly one result with completed timestamp/evidence according to the approved contract;
+  - non-completed fixture cannot have a canonical result.
+- verification consistency:
+  - verified result requires source evidence or a referenced verification lineage record;
+  - unverified result cannot be promoted merely by import success.
+- period count and overtime consistency.
+- source-aware alias uniqueness with NULL-safe semantics.
+- import item uniqueness for `(dataset_id, record identity, schema_version)`.
+- operation key uniqueness with non-NULL key semantics or a separate operation table.
+
+### 5.6 Correction approach
+
+Do not silently update existing facts. Corrections must create a revision or approved correction record and preserve prior values/source lineage. The implementation must decide add/update semantics per entity in one transaction after owner/ChatGPT approval.
+
+## 6. Import reconciliation algorithm
+
+For every submission:
+
+1. Limit and decode bytes.
+2. Preserve an immutable raw receipt for the exact original bytes.
+3. Validate envelope/media/schema and create or maintain raw receipt state.
+4. Parse records independently.
+5. Strictly validate each record and exact field pointer.
+6. Add independent valid records to the staging area.
+7. Add independent invalid records to quarantine.
+8. Resolve competition/season context first.
+9. Resolve team aliases source/context-aware.
+10. Report unambiguous, ambiguous and conflicting team identities separately.
+11. Resolve player names/external IDs with player-team-fixture context.
+12. Report ambiguous/conflicting identity candidates; do not apply guesses.
+13. Reconcile fixture identity within season/context.
+14. Reconcile result and periods explicitly.
+15. Reconcile team stats and player stats only after all relationships are valid.
+16. Detect duplicates and source conflicts.
+17. Wait for operator or policy approval on ambiguity/conflict.
+18. Apply only a valid, approved, logically complete logical record.
+
+CSV and JSON may use different parsers but must converge on the same staged-record model and quarantine format.
+
+## 7. Transaction and concurrency design
+
+The apply use case will be the transaction boundary:
+
+1. Authorization dependency runs first and may not open a canonical transaction.
+2. Confirm payload and operation key.
+3. Open one SQLAlchemy session transaction.
+4. Lock the raw import and operation row.
+5. Re-read and revalidate the raw file hash/length from storage.
+6. Revalidate staged item states and canonical candidates.
+7. Recheck identity ambiguity/conflict status.
+8. Acquire row locks or compare optimistic versions for existing canonical records.
+9. Apply logical records atomically.
+10. Write item state, audit, lineage and operation outcome in the same transaction.
+11. Commit once.
+12. Return the original completed outcome for an exact idempotency replay.
+
+On exception:
+
+- roll back the entire apply transaction before any separate failure-state write;
+- the apply rollback includes canonical records, staging changes, audit records, provenance/lineage records and operation outcome writes made within that transaction;
+- preserve the independently stored immutable raw receipt and its original bytes;
+- after rollback has completed, open a separate database transaction to record `failed` or `interrupted` operation state, a classified error, recovery information and UTC timestamps;
+- this separate failure-state transaction must be incapable of creating, committing or implying canonical application or a successful apply outcome;
+- do not mark the import applied or emit a success-shaped response from a failed apply;
+- if the separate failure-state transaction fails, do not claim that the failure state was persisted;
+- in the persistence-failure case, expose the operation as requiring recovery and retain its durable operation key, raw receipt key/hash/byte evidence and existing apply evidence for reconciliation;
+- a subsequent reconciliation process must be able to identify the unresolved operation and investigate it by operation key rather than guessing the apply outcome.
+
+Two concurrent applies must serialize on one operation/import row and produce one canonical outcome.
+
+## 8. Raw import storage design
+
+Before implementation:
+
+- define a storage interface and exact storage-key format
+- use UUID keys and never user filename text
+- preserve original filename and media metadata in PostgreSQL
+- write to a temp file with exclusive creation
+- write all bytes
+- flush and `fsync`
+- atomically publish to a collision-checked target
+- `fsync` the storage directory where supported
+- read the published file back
+- recompute SHA-256 and byte length
+- verify them against the in-memory receipt
+- persist receipt and file reference transactionally
+
+Compensating behavior:
+
+- if database receipt persistence fails after file publish, record an orphan candidate instead of silently deleting it
+- do not silently overwrite an existing target
+- add an orphan reconciliation report that compares files against `vision_raw_import.storage_key`
+- provide an operator-visible recovery action that links an orphan only after verification of hash/content/metadata
+- never delete or overwrite raw bytes automatically
+
+Every submitted import, including contract-invalid/quarantined input, must have an immutable receipt and original bytes unless receipt persistence fails; in that case storage and response must expose that receipt creation did not complete.
+
+## 9. Backup and migration safety
+
+Before any remediation migration or code write, perform a disk-space and capacity preflight:
+
+1. Measure logical PostgreSQL dump size using an estimate or test dump in isolated/non-destructive form.
+2. Measure raw-import volume logical usage and file count.
+3. Measure free capacity and inode count at the selected backup destination.
+4. Require destination free capacity and inodes to exceed measured/estimated backup footprint by a documented safety margin. The exact margin must be recorded from the operating environment; do not assume a fixed 2x or 3x rule.
+5. If destination capacity/inodes are insufficient or destination is inside the working PostgreSQL/raw-import Docker volume, volume mount, container filesystem or old application storage, stop.
+6. Select a backup destination outside every working Docker volume and old-application resource, preferably a separate filesystem/directory or external backup volume.
+7. Record destination identity/path, available capacity, required capacity estimate, safety margin and preflight timestamp.
+
+Hard backup gate:
+
+1. Create a logical PostgreSQL backup of the working Nexus database.
+2. Copy the full raw-import volume to the preflight-approved outside-volume destination.
+3. Capture:
+   - backup ID
+   - UTC timestamp
+   - PostgreSQL data and schema version
+   - Alembic revision
+   - logical dump SHA-256
+   - raw archive SHA-256 manifest
+   - volume manifest/size
+   - Compose file/config snapshot
+   - database/volume names
+4. Verify the logical dump can be read and inspect its schema/revision.
+5. Verify every raw archive checksum and manifest entry.
+6. Verify backup file/volume metadata and record successful/failed independent verification steps.
+7. Restore the database dump into an isolated throwaway PostgreSQL container/database.
+8. Restore raw files into an isolated throwaway storage directory/volume.
+9. Start a test API against only the isolated database/storage.
+10. Read every raw receipt back and compare hash/length.
+11. Verify migration upgrade and remediation constraints in the restored copy.
+12. Record restore success, schema current, canonical counts and raw count.
+
+No backup is accepted until the backup command, independent checksum/archive verification and isolated restore all succeed. A successful backup command alone is not sufficient.
+
+If disk preflight, backup creation, independent verification or isolated restoration fails:
+
+- stop immediately;
+- do not run an Alembic migration against the working database;
+- do not modify the working PostgreSQL or raw-import volume;
+- do not modify existing database records or raw files;
+- preserve failure evidence and destination partial artifacts for diagnosis;
+- report the hard-gate failure as a blocker.
+
+Restoration may only occur in an isolated environment. It may not replace or mount over the working database, working raw volume or old application resources. Do not use Docker volume deletion, prune or destructive `down -v`.
+
+Schema migration execution after approval:
+
+- all working-database schema changes use a new forward-only Alembic migration;
+- preserve `20261206_0001_initial_baseline.py` and `20261208_0002_vision_data_core.py` byte-for-byte unchanged;
+- retain a forward repair plan
+- run upgrade on an isolated database copy first
+- migrate one forward revision
+- stop on data conversion ambiguity
+- do not use a database reset or downgrade to repair test failures
+- verify constraints against existing working data before applying online changes
+- require owner approval for any legacy-data repair that guesses facts or identities
+- never apply `downgrade base`, `downgrade -1`, table drops or a destructive downgrade to the working database.
+
+Migration downgrade testing limits:
+
+- downgrade tests are permitted only against disposable/isolated test databases and test storage;
+- isolated downgrade tests may verify that a migration revision remains syntactically reversible or preserve a known upgrade/downgrade contract, but do not use downgrade to recover or validate working data;
+- the isolated test database must be destroyed only after the test result is recorded, never by recursively deleting a broad Docker resource or working volume;
+- isolated test success is not evidence of working-database data preservation;
+- recovery after a failed working migration remains verified backup restore into an isolated environment followed by a separately approved forward repair, never downgrade.
+
+## 10. Scope control and batch traceability
+
+### Mandatory remediation
+
+- database relational constraints for team/player/fixture participation and status/result consistency;
+- non-negative and shooting-relation values;
+- period/overtime persistence;
+- independent valid staging and invalid quarantine;
+- alias/identity reconciliation and operator conflict reporting;
+- complete source and record lineage;
+- atomic apply, rollback and idempotent/concurrent behavior;
+- authorization before canonical/staging modification;
+- raw read-back/hash/length, failure compensation and orphan reconciliation;
+- isolated tests and backup/restore gates.
+
+Mandatory work remains traceable to Sections 4, 5, 6, 7, 8 and 11, and must satisfy Section 12.
+
+### Optional enhancements
+
+- No optional enhancement is part of Stage 2 remediation acceptance unless separately approved.
+- UI polish beyond exposing required quarantine/conflict/recovery state is not required.
+- Additional provider support, provider adapters, live providers and external schedules are excluded.
+- Predictions, odds, expected value, betting decisions, paper tickets, live execution and risk controls are excluded.
+- Stage 3 field-correction automation and merge workflows are excluded.
+- Model/ML features, backtests and training are excluded.
+
+Every batch below must be reviewed for scope drift. No batch may introduce a future-stage feature to make the remediation appear complete.
+
+## 11. Implementation batch sequence
+
+### Batch R0 — Baseline and backup
+
+- create/verify backup and isolated restore
+- add remediation migration/test database plan
+- establish current-state inventory
+- no canonical data changes
+
+### Batch R1 — Data model migration
+
+- add period, provenance, source, import-item, reconciliation and correction structures
+- add DB constraints/triggers if required
+- migrate in isolated copy
+- verify upgrade and forward-repair behavior
+
+### Batch R2 — Raw receipt remediation
+
+- implement atomic durable storage and read-back verification
+- preserve contract-invalid raw bytes
+- add orphan manifest/reconciliation
+- compensate database failure after file publish
+
+### Batch R3 — Import staging/quarantine
+
+- replace envelope-only validation with per-record outcomes
+- implement JSON and CSV convergence
+- add exact JSON Pointer quarantine
+- add valid independent staging
+- add player and period persistence contracts
+
+### Batch R4 — Identity reconciliation
+
+- implement alias/source/context resolution
+- implement ambiguity/conflict reports
+- require operator decision before ambiguous apply
+- implement canonical source and lineage linkage
+
+### Batch R5 — Apply transaction/concurrency
+
+- implement operation/idempotency rows
+- lock and revalidate
+- implement logical-record atomic apply and rollback
+- implement exact replay result semantics
+- add interruption/recovery state
+
+### Batch R6 — API and frontend
+
+- expose staged items, quarantine, conflicts and recovery
+- enforce server authorization before transaction
+- surface replay/outcome and operator decisions
+- preserve existing canonical browsing
+
+### Batch R7 — Verification and documentation
+
+- run isolated database/storage integration matrix
+- run restore drill
+- run complete backend/frontend checks
+- update docs only with verified behavior
+- produce remediation completion report and handover
+
+Dependencies: R0 before R1; R1 before R2/R3/R4/R5; R2 and R3 feed R5; R4 gates reconciliation apply; R5 before R6; R7 after all.
+
+Mandatory batch traceability:
+
+| Batch | Deficiency class addressed | Acceptance evidence |
+|---|---|---|
+| R0 | Historical/backup uncertainty and migration risk | preflight, verified backup, isolated restore and stop-gate record |
+| R1 | Canonical constraints, period/result consistency and provenance model | isolated migration tests and database constraint matrix |
+| R2 | Raw read-back, orphan and failure-compensation deficiencies | raw integrity and orphan test matrix |
+| R3 | Envelope-only validation and missing independent quarantine/player/period handling | per-record staged/quarantined test matrix |
+| R4 | Alias/player identity, ambiguity/conflict and source lineage deficiencies | reconciliation and operator-decision tests |
+| R5 | Authorization, atomicity, concurrency, idempotency and interruption deficiencies | rollback/concurrency/replay test matrix |
+| R6 | Remediation UI/API exposure | API/OpenAPI and frontend behavior tests |
+| R7 | Unverified completion evidence | complete verification report, restore evidence and documentation |
+
+## 12. Complete test matrix
+
+### Migration and database
+
+- upgrade isolated empty DB to head
+- forward migration preserves existing Stage 2 data
+- no destructive downgrade is run
+- team stat rejects non-participating team
+- team stat accepts only fixture participant
+- direct SQL insert rejects a fixture with no participant rows
+- direct SQL insert rejects a fixture with one participant or two unrelated teams
+- direct SQL insert rejects missing home or missing away participant
+- direct SQL insert rejects duplicate home or duplicate away participant
+- direct SQL insert rejects additional/third participant teams
+- direct SQL insert rejects home team differing from `fixture.home_team_id`
+- direct SQL insert rejects away team differing from `fixture.away_team_id`
+- direct SQL insert rejects home and away teams being the same team
+- direct SQL update of fixture home team rejects unless the matching participant is updated in the same deferred transaction
+- direct SQL update of fixture away team rejects unless the matching participant is updated in the same deferred transaction
+- direct SQL update of participant side/team rejects mismatched or duplicate final state
+- direct SQL delete of a home or away participant rejects or revalidates as incomplete
+- direct SQL delete of fixture rejects only under the approved transaction/reconciliation policy and cannot leave orphan participation/game-stat rows
+- direct SQL insert/update/delete of participant rows rejects out-of-transaction if deferred trigger validation sees an inconsistent final state
+- service apply fixture plus both participants succeeds atomically
+- service apply with missing, extra or mismatched participant rolls back fixture and all canonical writes
+- service update/correction of fixture teams rolls back unless the exact participant pair is changed consistently
+- service delete/cancellation handling preserves or reconciles exact participant relationships
+- player stat rejects invalid fixture/team/player relationship
+- every count rejects negative values
+- shooting made/attempted rejects made > attempted
+- player minutes rejects negative
+- completed fixture cannot omit result
+- non-completed fixture cannot retain result
+- verified result requires evidence/lineage
+- unverified result remains unverified after apply
+- period count and overtime consistency
+- period totals and final totals only compare when complete source periods exist
+- alias/source uniqueness including NULL source identity semantics
+- duplicate fixture/result/team/player identities reject
+- migration rollback/forward-repair is documented and isolated
+
+### Import parsing and quarantine
+
+- strict valid JSON
+- strict valid CSV
+- contract-invalid JSON still creates raw receipt and quarantine
+- contract-invalid CSV still creates raw receipt and quarantine
+- valid independent records stage while invalid records quarantine
+- logical fixture/result/stats apply atomically
+- unknown fields reject
+- missing/unsupported schema reject
+- timezone-naive source/result/fixture timestamps reject
+- exact JSON Pointer per field
+- size and record limits reject
+- unsupported media/filename reject
+- malicious filename/path reject
+- duplicate and conflicting record report
+- player/period data persist
+- missing values remain null/unavailable
+
+### Reconciliation
+
+- exact team alias resolves unambiguously
+- same alias for two teams is ambiguous
+- source-specific alias resolution
+- source-free alias conflict
+- player alias resolves only in valid team/context
+- player alias ambiguity reports candidates
+- operator approved resolution applies
+- operator unresolved ambiguity leaves canonical unchanged
+- no fuzzy match silently merges
+
+### Transaction and concurrency
+
+- exception after first canonical insert rolls back all canonical writes
+- exception after audit write rolls back audit and canonical writes
+- injected apply failure rolls back canonical records, staged items, audit records, lineage records and operation outcome writes
+- after apply rollback, a separate transaction persists failed/interrupted state with classified error, recovery information and timestamps
+- failure-state persistence failure does not emit success or claim that failure state was stored
+- unresolved operations remain identifiable by durable operation key and raw receipt evidence
+- raw receipt and original bytes remain intact across apply failure and failure-state write failure
+- unauthorized apply performs no canonical/staging/audit write
+- missing secret performs no canonical/staging/audit write
+- invalid secret performs no canonical/staging/audit write
+- two concurrent applies serialize
+- replay with same key returns original result/outcome
+- replay with changed payload/key rejects
+- first apply interrupted leaves recoverable state
+- retry after interruption resumes without duplicate canonical rows
+- stale preview cannot bypass revalidation
+- duplicate dataset receive cannot create duplicate receipt/canonical rows
+- row lock/optimistic version conflict leaves canonical unchanged
+
+### Raw storage
+
+- exact original bytes restored unchanged
+- media filename metadata preserved
+- hash is recomputed after publication and matches
+- byte length recomputed after publication matches
+- read-back mismatch fails safely
+- fsync/durability behavior verified as supported
+- database receipt failure leaves orphan candidate, not silent success
+- duplicate target is never overwritten
+- orphan scan identifies missing DB receipt and missing file
+- orphan reconciliation requires operator decision
+- raw file missing after DB receipt is reported safely
+- DB and raw receipt hashes cannot diverge
+- API restart preserves receipt and raw read-back
+
+### API
+
+- stable 422 validation/receipt responses
+- stable 409 conflict/replay responses
+- stable 401/503 authorization responses
+- apply denial before DB canonical session
+- receipt readback
+- staged/quarantine/conflict readback
+- pagination/filter behavior
+- OpenAPI contract matches frontend types
+- no secret in logs/responses/audit
+
+### Frontend
+
+- route and canonical browsing
+- loading/empty/error/partial states
+- import file selection
+- valid/quarantined record rendering
+- ambiguity/conflict decision UI
+- explicit confirmation
+- replay/outcome handling
+- accessibility keyboard/focus
+- no secret persistence
+
+### Runtime and operational
+
+- isolated Compose project/test database/test storage only
+- no working database used for destructive tests
+- no old project containers/volumes used
+- no working raw volume used for destructive tests
+- API/worker restart recovery
+- database outage leaves no false applied state
+- storage outage leaves no false canonical state
+- restore drill from backup
+- migration and constraint suite against restored copy
+
+## 13. Acceptance criteria
+
+Stage 2 remediation is accepted only when:
+
+- working database and raw volume have verified pre-remediation backups and isolated restore evidence;
+- no working database mutation or destructive test occurred during planning;
+- a forward-only Alembic remediation migration upgrades in the isolated test/restore copies and working database; downgrade testing is isolated-only and no downgrade is run against the working database;
+- every team/player relationship is DB-enforced;
+- exactly one home and one away fixture participant exist and exactly match `fixture.home_team_id` and `fixture.away_team_id`, with no extra team, under insert/update/delete direct SQL and service tests;
+- every relevant statistical value is non-negative and shooting relationships are consistent;
+- fixture/result/status/verification/period consistency is DB-enforced;
+- valid independent records can stage and invalid records quarantine;
+- team/player aliases and ambiguity/conflicts require and record appropriate operator decisions;
+- period/overtime values persist and reconcile;
+- complete source/publication/retrieval/import/result lineage is queryable;
+- raw bytes are preserved and read-back hash/length verification passes;
+- database failure after file storage is detected and recoverable through orphan reconciliation;
+- apply authorization is enforced before canonical or staging modification;
+- failed/unauthorized operations leave canonical data unchanged;
+- apply failures roll back canonical/staging/audit/lineage/outcome writes, preserve the immutable raw receipt, and use a separate transaction only to persist or expose unresolved failure/recovery state;
+- concurrent apply, retry, replay and interruption recovery have passing isolated tests;
+- API and frontend expose the full state without secret persistence or silent merge;
+- all backend/frontend/migration/storage/restore checks pass and are documented;
+- owner and ChatGPT approve the remediation report.
+
+## 14. Affected files and modules
+
+Likely affected implementation:
+
+- `apps/api/alembic/versions/20261208_0002_vision_data_core.py` remains historical; a new forward migration is likely required.
+- `apps/api/src/nexus/souls/vision/models.py`
+- `apps/api/src/nexus/souls/vision/contracts.py`
+- `apps/api/src/nexus/souls/vision/service.py`
+- `apps/api/src/nexus/souls/vision/storage.py`
+- `apps/api/src/nexus/souls/vision/api.py`
+- `apps/api/src/nexus/souls/vision/auth.py`
+- `apps/api/tests/test_vision.py`
+- additional isolated PostgreSQL and storage test fixtures/files
+- `apps/web/src/souls/vision/VisionDataWorkspace.tsx`
+- `apps/web/src/shared/api/visionApi.ts`
+- Compose/test configuration and `.env.example` only as required and approved
+
+Likely documentation:
+
 - `docs/04_DATABASE.md`
 - `docs/05_API.md`
-- `docs/10_FEATURE_DEVELOPMENT.md`
 - `docs/11_AUTHENTICATION_SECURITY.md`
-- `docs/13_INTEGRATIONS.md`
 - `docs/14_TESTING_QA.md`
 - `docs/intelligence/DATA_CONTRACTS_AND_INGESTION.md`
 - `docs/intelligence/JSON_CONTRACT_EXAMPLES.md`
+- `docs/intelligence/STATISTICAL_FEATURE_CATALOG.md`
 - `docs/intelligence/MATCH_LIFECYCLE_AND_RECONCILIATION.md`
-- `docs/intelligence/STATISTICAL_FEATURE_CATALOG.md`
 - `docs/operations/DATA_INTEGRITY_AND_TRANSACTIONS.md`
-- `docs/operations/AUTONOMY_AND_OPERATOR_CONTROL.md`
 - `docs/operations/BACKUP_AND_RESTORE.md`
-- actual backend, frontend, migration, lockfile and implementation/API/database reference files
-
-Stage 1 is verified and accepted. The repository has the isolated Compose stack, baseline migration `20261206_0001`, backend/frontend shells and no future-stage basketball domain tables or endpoints.
-
-No repository conflict or approved-architecture change was identified. One real security boundary gap is documented below: Stage 1 does not implement authentication or server-side authorization for data apply.
-
-## 3. Dependency verification
-
-No dependency upgrade or new direct package is assumed.
-
-Backend lockfile `apps/api/requirements.lock.txt` confirms the Stage 1 resolved direct/transitive environment, including:
-
-- FastAPI `0.165.2`
-- Pydantic `2.14.4`
-- Pydantic Settings `2.12.0`
-- SQLAlchemy `2.1.10`
-- Alembic `1.20.1`
-- Psycopg `3.3.9`
-- Celery `5.7.0`
-- Redis `7.1.0`
-- Uvicorn `0.41.0`
-- HTTPX `0.28.1`
-- Pytest `9.0.2`
-- Ruff `0.15.2`
-
-Frontend `apps/web/package.json` and `apps/web/package-lock.json` match:
-
-- React/React DOM `19.3.1`
-- Vite `8.4.1`
-- TypeScript `6.0.3`
-- Tailwind/Tailwind Vite plugin `4.3.5`
-- Redux Toolkit `2.16.0`
-- React Redux `9.3.1`
-- TanStack React Router `1.171.0`
-- React Hook Form `7.93.0`
-- Zod `4.6.7`
-- Lucide React `1.88.0`
-- Vitest `4.1.12`
-- Testing Library React `16.3.2`
-- ESLint `9.39.4`
-
-No package may be upgraded or added during Stage 2 unless the implementation itself fails a verified compatibility check and the owner approves a change. CSV parsing will use the Python standard library unless a manifest and compatibility review proves that a package is necessary. No pandas dependency is part of this plan.
-
-Corrected TanStack Router authority:
-
-- https://tanstack.com/router/latest/docs/framework/react/overview
-- https://tanstack.com/router/latest/docs/framework/react/guide/navigation
-
-## 4. Stage 2 objective
-
-Implement the BLVCVision basketball data core for canonical competitions, seasons, teams, players, fixtures and historical results/statistics, with:
-
-- strict versioned JSON and CSV intake
-- immutable raw import receipts stored outside PostgreSQL
-- original byte preservation
-- source/provenance metadata
-- Pydantic contract validation
-- domain and PostgreSQL validation
-- identity resolution and alias mapping
-- duplicate detection and conflict reports
-- staging/quarantine and operator preview
-- transactional canonical apply
-- data-quality reporting
-- a focused frontend for canonical browsing and import workflows
-
-This is a validated, reproducible basketball data foundation—not a live provider, model, odds engine or betting workflow.
-
-## 5. Scope
-
-### Included
-
-1. **Contracts**
-   - common import envelope
-   - historical-results contract
-   - canonical competition/season/team/player/fixture contracts
-   - source/provenance contract
-   - quality-report and quarantine contracts
-   - explicit additional-property policy
-
-2. **Data entities**
-   - competition/league
-   - season
-   - team and team aliases
-   - player and player aliases
-   - fixture
-   - fixture result
-   - team-game statistics
-   - player-game statistics
-   - data source
-   - raw dataset/import receipt
-   - immutable raw-file storage reference
-   - dataset snapshot
-   - import job/items
-   - quarantine items
-   - apply audit/revision record
-
-3. **Import pipeline**
-   - immutable receipt before parsing
-   - original file storage and SHA-256
-   - strict parse and Pydantic validation
-   - domain-rule validation
-   - identity resolution
-   - duplicate/conflict detection
-   - staging/quarantine
-   - read-only preview
-   - operator-controlled canonical apply
-   - quality summary
-
-4. **Invariants**
-   - UUID canonical IDs
-   - provider/external IDs preserved separately
-   - timezone-aware UTC timestamps
-   - distinct fixture teams
-   - competition/season/team context
-   - completed fixtures require verified result evidence
-   - valid range/relationship checks
-   - idempotent apply
-   - immutable raw lineage
-   - audit/revision on canonical changes
-   - no silent overwrite or delete correction
-
-5. **API**
-   - filtered/paginated canonical reads
-   - source registry
-   - dataset/import receipt, preview, quality and quarantine
-   - explicit staged apply under `/api/v1/vision/*`
-   - stable 4xx/409/422 semantics
-   - server-side apply authorization
-
-6. **Frontend**
-   - data-workspace routes
-   - canonical browsing/detail
-   - JSON/CSV import
-   - preview/quality/quarantine reporting
-   - loading/empty/partial/error states
-   - strict TypeScript and RTK Query contracts
-   - no model, odds or betting controls
-
-### Deferred
-
-- live/provider/API adapters
-- bookmaker/odds tables and snapshots
-- LLM/provider orchestration
-- dynamic research prompt generation
-- Stage 3 field-correction prompts and controlled merge
-- feature engineering and forecasts
-- betting markets, EV, paper tickets and settlement
-- provider scheduling automation
-- commercial tenancy
-
-## 6. Canonical basketball data contracts
-
-The existing approved sources are authoritative:
-
-- `docs/intelligence/JSON_CONTRACT_EXAMPLES.md`
-- `docs/intelligence/STATISTICAL_FEATURE_CATALOG.md`
-- `docs/04_DATABASE.md`
-- `docs/intelligence/DATA_CONTRACTS_AND_INGESTION.md`
-
-No new provider-specific basketball business rule will be invented. Where source coverage is incomplete, the field remains nullable/unavailable and is quarantined or marked unverified rather than guessed.
-
-### Fixture result
-
-Canonical fields:
-
-- `fixture_id`, UUID foreign key
-- `home_score`, non-negative integer
-- `away_score`, non-negative integer
-- `went_to_overtime`, boolean
-- `completed_at`, timezone-aware timestamp or null
-- `verification_status`
-- `source_ids`
-- `created_at`/`updated_at`, timezone-aware
-
-The existing contract supports:
-
-- `period_scores` as separate ordered arrays or period records for home and away
-- regular quarter period count of four, or a source-defined period list
-- overtime periods only when `went_to_overtime=true`
-- no inferred overtime flag merely from scheduled time
-
-Database and Pydantic rules:
-
-- scores >= 0
-- when period scores are supplied, each period score is non-negative
-- period count for home and away must match
-- overtime periods exist only for overtime fixtures
-- period totals may be compared with final scores only when a contract supplies complete periods
-- a completed fixture may not be silently inferred from a time cutoff
-- missing period or overtime detail is explicit null/unavailable, not fabricated
-
-### Team-game statistics
-
-Canonical relational fields derived from approved examples and the statistical catalog:
-
-- `fixture_id`
-- `team_id`
-- `field_goals_made`, integer
-- `field_goals_attempted`, integer
-- `three_pointers_made`, integer
-- `three_pointers_attempted`, integer
-- `free_throws_made`, integer
-- `free_throws_attempted`, integer
-- `offensive_rebounds`, integer or null
-- `defensive_rebounds`, integer or null
-- `total_rebounds`, integer or null
-- `assists`, integer or null
-- `steals`, integer or null
-- `blocks`, integer or null
-- `turnovers`, integer or null
-- `fouls`, integer or null
-- optional source/coverage metadata
-
-Database and Pydantic rules:
-
-- all counts >= 0
-- made <= attempted for field goals, three-pointers and free throws
-- offensive + defensive rebounds may equal or be reconciled with total rebounds only if the source contract supplies the three values; otherwise no derived relationship is asserted
-- team-game uniqueness is `(fixture_id, team_id)`
-- each team must belong to the fixture and side/home/away context
-- missing statistics remain null and add a completeness/warning entry
-
-Derived efficiency metrics remain out of Stage 2. Stage 2 stores only observed facts.
-
-### Player-game statistics
-
-Canonical relational fields derived from the statistical feature catalog:
-
-- `fixture_id`
-- `team_id`
-- `player_id`
-- `minutes`, decimal or null, in minutes, no binary float
-- `points`, integer or null
-- `field_goals_made/attempted`
-- `three_pointers_made/attempted`
-- `free_throws_made/attempted`
-- `offensive_rebounds`, `defensive_rebounds`, `total_rebounds`
-- `assists`, `steals`, `blocks`, `turnovers`, `fouls`
-- source/coverage metadata
-
-Rules:
-
-- player belongs to team/fixture context
-- minutes >= 0 and within the configured period/game-specific supported range; no standard minutes assumption is made for overtime
-- counts >= 0
-- made <= attempted for shooting fields
-- uniqueness `(fixture_id, team_id, player_id)`
-- position/size, usage, on/off, plus/minus and derived impact remain nullable or out-of-scope where not expressly imported
-- missing and unavailable statistics are null/unavailable with source lineage; no zero is substituted
-
-### Verification states
-
-There are separate states:
-
-- import/receipt state: `received`, `parsing`, `staged`, `applied`, `failed`
-- record validation state: `imported`, `valid` or `staged`, `quarantined`
-- canonical result verification: `unverified`, `verified`
-
-The JSON contract's `verification_status: "verified"` remains valid. Source evidence and verification status are preserved separately. `confirmed` is not introduced unless an approved correction or later reconciliation contract adds it. It is not appropriate to represent a result as verified solely because an import was accepted.
-
-### Canonical storage
-
-Canonical facts use typed SQLAlchemy/PostgreSQL columns. JSONB is limited to explicit raw payload/audit/unsupported extension storage and is not a replacement for canonical fixture/statistic fields.
-
-## 7. Immutable raw import storage
-
-The platform storage abstraction is planned but not yet implemented. Stage 2 will add a local filesystem implementation for the existing modular-monolith architecture.
-
-Implementation:
-
-- add an isolated Compose named volume `nexus_raw_import_data`
-- mount it on `nexus-api` at `/var/lib/nexus/raw-imports`
-- no host bind mount is required for the local-first release
-- do not place raw files in PostgreSQL or the source tree
-- store original filename and generated storage key in PostgreSQL
-- generated storage key uses a UUID and suffix, never the original filename
-- use a nested UUID-safe key layout if needed
-- follow existing fail-closed, no-unbounded-resource behavior
-
-For an upload:
-
-1. read the bytes with a size limit
-2. calculate SHA-256 over the exact bytes
-3. validate declared media type and filename extension
-4. write atomically to the raw-import volume
-5. persist the storage reference, hash, byte length and media metadata in the import transaction
-6. parse a copy only after the raw receipt succeeds
-
-Supported initial formats:
-
-- `application/json` / `.json`
-- `text/csv` / `.csv`
-
-The plan proposes a conservative implementation default of 10 MiB per file and 10,000 records per dataset. These limits are implementation guardrails, not a claim that they are already owner-approved, and will be recorded in configuration and tests. No smaller or larger limit will be silently changed after implementation.
-
-Retention:
-
-- no automatic deletion of raw imports
-- audit/provenance/quality history is retained
-- a future retention policy requires owner approval
-- backup policy covers raw volume and PostgreSQL metadata; a backup is not complete without the raw archive
-- restore documentation is required if Stage 2 changes backup scope
-
-Safe path handling:
-
-- original filenames are metadata only
-- path separators, control characters and basename tricks are rejected or stripped
-- storage paths come from generated UUID keys, never operator filename strings
-- direct API retrieval is not required unless a later verified contract approves it
-
-## 8. Result verification and apply security
-
-### Verification evidence
-
-Preserve:
-
-- source identity
-- source URL/reference where legally available
-- published/retrieved timestamps
-- raw receipt/hash
-- import job/dataset ID
-- record-level source IDs
-- verification status
-- audit actor/action/time
-
-`imported` and `validated` are pipeline states. Canonical `verification_status` remains `unverified` or `verified`. Stage 2 must not expose an unverified result as verified.
-
-### Apply security boundary
-
-Stage 1 has private localhost services but no authentication, authorization or server-side permission for apply.
-
-To avoid adding a framework or silently relying on hidden frontend controls, the Stage 2 plan identifies the smallest safe solution:
-
-- add a server-side local operator action capability for data apply
-- require an explicit local operator secret/configured capability from environment configuration
-- accept or reject apply based on this server-side policy before any transaction
-- require an explicit apply request and confirmation in the API payload
-- do not rely on a frontend button, source-IP check or hidden route
-- record actor/configuration identity where available and the action/audit time
-- keep preview, quarantine and canonical reads available within the existing local-only boundary
-
-This is not a new public authentication system or framework. The exact secret mechanism is a Stage 2 pre-implementation security decision and must be implemented consistently with `.env.example` and no plaintext secret in documentation.
-
-If the owner does not approve this smallest action-capability boundary, the plan requires a genuine blocker report and canonical apply remains disabled; the repository must not expose an unprotected apply endpoint.
-
-The frontend must send the apply confirmation through the API but must not be the only enforcement mechanism.
-
-## 9. Import transaction and idempotency
-
-### Preview
-
-- read-only
-- creates no canonical row
-- may create a preview report snapshot in memory or persist a non-canonical preview record
-- never writes staged canonical facts merely as a side effect
-- raw receipt creation occurs only when an import is submitted, not previewed from uploaded bytes
-
-### Validation and quarantine
-
-- JSON/CSV parsing first
-- Pydantic strict validation second
-- domain validation third
-- identity/duplicate/conflict resolution fourth
-- valid independent records stage independently
-- invalid records quarantine at exact JSON Pointer field paths
-- no partially applied logical fixture/result/statistics record
-
-### Canonical apply transaction
-
-The exact boundary is a service-level SQLAlchemy `Session.begin()` unit:
-
-1. verify apply capability
-2. load and lock the selected import/records
-3. revalidate the source and dataset snapshot
-4. recheck duplicate/conflict state
-5. stage canonical identities and facts
-6. write audit/revision records
-7. mark import items applied
-8. commit once
-
-Any exception before commit triggers rollback. The raw file and raw receipt remain because they are a submitted import fact, not part of the canonical apply side effect. No external HTTP, Redis or Celery call occurs inside the database transaction.
-
-### Idempotency and concurrency
-
-- `dataset_id` and a configured idempotency key are stable identifiers
-- repeat apply detects prior apply and returns the existing result or conflict
-- unique constraints enforce provider/fixture/stat identity
-- selected apply records use row locks or optimistic version checks
-- concurrent apply cannot create duplicates or mix stale identities
-- out-of-date preview cannot bypass revalidation
-- interrupted staging/apply has a durable job/item state and predictable retry
-
-## 10. Implementation batches
-
-### Batch 1 — Contract and migration foundation
-
-1. Add BLVCVision domain package structure.
-2. Add strict Pydantic contracts separate from ORM models.
-3. Add SQLAlchemy models and typed imports.
-4. Add raw-import storage metadata tables and local storage interface.
-5. Create/review Stage 2 Alembic migration.
-6. Add named PostgreSQL constraints/indexes.
-7. Add test database/setup fixtures.
-
-Exit:
-
-- migration upgrades/downgrades
-- head/current verified
-- invalid rows fail constraints
-- contract tests cover required/typed/unknown fields
-- raw storage metadata can reference exact file content
-
-### Batch 2 — Raw import and validation pipeline
-
-1. Implement size/media/filename validation.
-2. Implement atomic raw-file receipt and SHA-256.
-3. Implement JSON/CSV parsing.
-4. Implement strict envelope and historical contract validation.
-5. Implement source lineage/snapshot creation.
-6. Implement quality report and exact quarantine JSON Pointers.
-7. Implement valid independent staging and logical-record rejection.
-
-Exit:
-
-- original JSON/CSV bytes can be restored/read by storage key
-- one valid preview succeeds read-only
-- partial data separates valid and quarantined records
-- malformed input leaves no canonical data
-
-### Batch 3 — Identity and canonical reconciliation
-
-1. Resolve competition/season.
-2. Resolve team/player aliases.
-3. Resolve fixture identity.
-4. Apply fixture/result/team/player stats in a transaction.
-5. Verify evidence and verification status.
-6. Add duplicate/conflict/alias reports.
-7. Implement apply audit and revision records.
-
-Exit:
-
-- aliases resolve safely
-- conflicts are reported
-- no fuzzy merge is silent
-- fixture/result/stat constraints pass
-- missing stats remain explicit null/unavailable
-
-### Batch 4 — API
-
-1. Register vision routers.
-2. Add paginated canonical reads.
-3. Add receipt/preview/quality/quarantine endpoints.
-4. Add explicit apply endpoint with server-side capability.
-5. Add Pydantic response models and stable status behavior.
-6. Add API/OpenAPI tests.
-
-Exit:
-
-- endpoint contracts pass
-- preview is read-only
-- apply replay/conflict is safe
-- ORM entities are not exposed
-- apply is blocked without server capability
-
-### Batch 5 — Frontend data workspace
-
-1. Add canonical browsing and import routes.
-2. Add strict TypeScript API types/RTK Query endpoints.
-3. Add existing-BLVC-UI list/detail panels.
-4. Add JSON/CSV import controls.
-5. Render preview, quality, quarantine and apply confirmation.
-6. Add loading/empty/partial/error states.
-7. Add interaction/accessibility tests.
-
-Exit:
-
-- route/typecheck/lint/test/build pass
-- apply requires explicit confirmation and server enforcement
-- quarantine field paths are readable
-- no future-stage controls appear
-
-### Batch 6 — Integration verification and documentation
-
-1. Run migration downgrade/upgrade and constraint tests.
-2. Run backend unit/integration/API tests and Ruff/static checks.
-3. Run frontend unit/interaction tests/typecheck/lint/build.
-4. Run Compose startup, storage and HTTP smoke checks.
-5. Update implementation and tracking docs with verified evidence.
-6. Produce Stage 2 completion report and handover.
-
-## 11. Test matrix
-
-Contract:
-
-- missing/unsupported schema
-- required dataset fields
-- timezone-naive timestamps
-- unknown properties
-- enum and range behavior
-- fixture period/final score consistency
-- team/player shooting made<=attempted
-- missing vs unavailable values
-- logical-record atomicity
-
-Database:
-
-- migration upgrade/downgrade/base/head
-- FK/unique/check constraints
-- fixture team/context
-- completed result verification
-- one result per fixture
-- team/player/game-stat uniqueness
-- aliases/conflicts
-- idempotency
-- apply rollback
-- concurrent apply
-
-Import:
-
-- valid/minimal historical JSON
-- valid CSV
-- malformed JSON/CSV
-- unsupported media/extension
-- size limit
-- exact filename/byte preservation
-- SHA-256 match
-- source timestamps
-- quarantine JSON Pointer
-- duplicate retry
-- conflict no silent merge
-- quoted CSV fields
-- interrupted apply/staging
-
-API:
-
-- canonical pagination/filter/detail
-- stable status codes
-- read-only preview
-- apply capability denied/success/repeat/conflict
-- quarantine report
-- OpenAPI
-
-Frontend:
-
-- route rendering
-- loading/error/empty/partial
-- file selection/request shape
-- explicit apply confirmation
-- quarantine fields
-- filters/pagination
-- responsive/accessibility behavior
-
-Runtime:
-
-- clean Compose config/build/start
-- migration before API
-- raw volume present and retained across API restart
-- PostgreSQL constraints
-- health behavior
-- no extra host port
-- no old-project resource changed
-
-## 12. Acceptance criteria
-
-Stage 2 passes only if all are true:
-
-1. migration upgrades/downgrades in isolated Nexus PostgreSQL
-2. canonical competition/season/team/player/fixture records have typed API contracts
-3. JSON and CSV historical data import through strict sample files
-4. original JSON/CSV bytes are retained in the Stage 2 raw storage and SHA-256 match
-5. source/publication/retrieval and `data_as_of` lineage remain queryable
-6. valid records stage while invalid records quarantine without partial logical-record apply
-7. duplicate replay is idempotent and constrained
-8. identity conflicts are reported and not silently merged
-9. fixture, result and team/player stat ranges/relationships pass DB/service tests
-10. missing/unavailable statistics remain explicit null/unavailable
-11. quality reports show completeness, errors, warnings and counts
-12. preview and apply are separate; apply is server-authorized and audit recorded
-13. frontend browse/import/preview/quarantine/apply confirmation flows pass tests/build
-14. backend tests/Ruff/static checks and frontend checks pass
-15. Compose and raw-volume HTTP smoke checks pass
-16. no old BlvcEnterprise resource changed
-17. documentation reflects only implemented/verified behavior
-18. owner and ChatGPT accept Stage 2
-
-## 13. Dependencies and sequencing
-
-Dependencies:
-
-- accepted Stage 1 shell
-- PostgreSQL/Alembic/SQLAlchemy baseline
-- FastAPI/Pydantic
-- React/RTK Query/TanStack Router
-- Compose isolation
-- locked direct/transitive package versions
-- raw-storage and apply-security decisions
-
-Sequence:
-
-1. contracts/migration/storage
-2. raw receipt/parse/validate/quarantine
-3. identity/canonical apply/audit
-4. API and server-side apply capability
-5. frontend
-6. integration verification
-7. docs/report/handover
-
-No provider adapter or Stage 3 correction behavior precedes this sequence.
-
-## 14. Authoritative dependency sources
-
-- Pydantic strict mode: https://docs.pydantic.dev/latest/concepts/strict_mode/
-- SQLAlchemy sessions: https://docs.sqlalchemy.org/en/20/orm/session_basics.html
-- Alembic tutorial: https://alembic.sqlalchemy.org/en/latest/tutorial.html
-- PostgreSQL constraints: https://www.postgresql.org/docs/current/ddl-constraints.html
-- TanStack Router navigation: https://tanstack.com/router/latest/docs/framework/react/guide/navigation
-
-Repository owner decisions and approved documents remain authoritative.
-
-## 15. Risks and mitigations
-
-| Risk | Mitigation |
-|---|---|
-| Ambiguous team/player identity | external-ID context, aliases, conflicts, no fuzzy silent merge |
-| Partial apply | logical-record staging and one service transaction |
-| Retry duplicates | idempotency/dataset keys and unique constraints |
-| Coercion corruption | strict Pydantic and PostgreSQL checks |
-| Timezone ambiguity | timezone-aware ISO-8601 and UTC storage |
-| Scheduled time mistaken for completion | verified status and result evidence required |
-| Missing canonical stats | explicit null/unavailable plus quality warning |
-| Score/period inconsistency | complete-period validation and non-negative checks |
-| Raw file loss | named volume, DB metadata, hash and backup coverage |
-| Unsafe filename/path | generated UUID keys and no original filename in filesystem paths |
-| Unprotected apply | server-side local operator capability and explicit confirmation |
-| Concurrent apply | locks/idempotency/unique constraints |
-| Provider licensing confusion | no provider adapter in Stage 2 |
-| Stage 3 scope creep | explicit excluded scope |
-
-## 16. Documentation requirements
-
-On implementation:
-
+- `docs/operations/DURABLE_WORKFLOWS_AND_RESUMPTION.md`
 - `docs/08_PROJECT_IMPLEMENTATION.md`
-- backend/frontend/database/API/runbook module references
-- applicable data-contract/JSON/statistical specs
+- `docs/implementation/API_REFERENCE.md`
+- `docs/implementation/BACKEND_MODULE_MAP.md`
+- `docs/implementation/DATABASE_REFERENCE.md`
+- `docs/implementation/VERIFIED_RUNBOOK.md`
 - `docs/tracking/CURRENT_STAGE.md`
 - `docs/tracking/BUILD_TRACKER.md`
 - `docs/tracking/CHANGELOG.md`
-- capability/known-issues records
-- `docs/tracking/DECISION_LOG.md` only for approved decision changes
-- Stage 2 completion report
-- Stage 2 handover
+- `docs/tracking/KNOWN_ISSUES.md`
+- `docs/tracking/CAPABILITY_REGISTER.md`
+- `docs/tracking/DECISION_LOG.md` only for approved decisions
+- `docs/tracking/stage-reports/`
+- `docs/tracking/handovers/`
+- `docs/tracking/IMPLEMENTATION_PLAN.md` will be replaced at implementation start or closeout only after authorization, preserving the native plan unchanged.
 
-Documentation includes only implemented and verified behavior.
+## 15. Risks and recovery
 
-Repository plan-copy workflow after approval:
+- Unknown historical data loss: cannot be repaired without evidence. Quarantine and report only.
+- Backup failure: stop before migration and retain working database unchanged.
+- Restore failure: do not improvise with the working database or raw volume.
+- Legacy canonical data violates newly introduced constraints: stop migration and require approved repair/reconciliation; do not guess facts.
+- Ambiguous aliases: require operator decision; never fuzzy merge silently.
+- Raw/orphan mismatch: freeze affected import and expose reconciliation state.
+- Database/storage split-brain: compensate and preserve both stores, then reconcile.
+- Concurrent apply: serialize by operation key/import row and verify exact outcome.
+- Authorization regression: deny all canonical/staging mutation on missing or invalid capability.
+- Migration interruption: keep migration transaction and isolated state recoverable; never use base downgrade.
+- Docker resource confusion: verify project/volume/container names and never operate on old BlvcEnterprise resources.
 
-- replace `docs/tracking/IMPLEMENTATION_PLAN.md`
-- do not append/retain the old Stage 1 plan in that temporary file
-- do not move/delete/rename the native plan
-- update Stage 1 acceptance and Stage 2 planning status in tracking
+## 16. Cleanup requirements
 
-## 17. Cleanup assessment
+No cleanup is required or authorized during this planning phase.
 
-The planning inspection found no identified temporary/intermediate Stage 1 implementation artifacts in `node_modules`, `dist`, temp/cache, backup or log patterns. Stage 1 source, tests, migration, lockfiles, reports and handovers are required evidence and must not be deleted.
+At remediation closeout, cleanup only if owner-authorized rules identify it:
 
-No cleanup will be performed in planning or implementation unless owner-authorized close-out rules identify it after verification.
+- remove only isolated test containers/databases/test volumes created for this work;
+- remove targeted temporary test files and restore copies;
+- preserve backups, checksums, reports, migration evidence and accepted stage artifacts;
+- do not delete working Nexus raw files, database data or old application resources;
+- do not run global Docker prune, volume prune or unrelated container cleanup.
 
-## 18. ChatGPT review checklist
+## 17. Implementation boundaries
 
-Before implementation authorization, verify:
+- Complete all approved remediation batches sequentially. Do not request routine batch-by-batch approval between independently planned batches.
+- Stop for a genuine blocker, safety/integrity issue, architectural conflict, failed backup/restore gate or material owner decision.
+- Do not introduce predictions, odds, EV, betting, live providers or Stage 3 behavior.
+- Do not run Git commands during planning or implementation unless an explicit later owner request authorizes a Git operation.
+- Do not modify the native VS Code/Copilot plan file or its containing directory after this reviewed plan is returned.
+- Repository implementation plan copy changes, source edits, migrations and tracking updates remain subject to later implementation authorization and must not occur in this planning turn.
 
-- actual lockfile versions match the plan
-- TanStack Router reference is corrected
-- canonical field definitions match existing specifications
-- raw storage behavior preserves original bytes
-- preview/apply/idempotency/concurrency requirements are complete
-- verification evidence/status is distinguished from pipeline state
-- apply has a server-side local operator capability
-- provider adapters and Stage 3 correction behavior remain excluded
-- no package/UI/architecture change is silently introduced
+## 18. Planning sign-off
+
+Implementation must remain blocked until:
+
+- owner approves this remediation scope;
+- ChatGPT approves the plan;
+- no unapproved migration, source edit or data cleanup has occurred.

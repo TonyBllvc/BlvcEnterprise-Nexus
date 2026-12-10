@@ -8,7 +8,7 @@
 | K-004 | Market-history data may be insufficient for full historical betting backtests | Record limitations; collect timestamped odds prospectively | Known limitation |
 | K-005 | Local shutdown can interrupt running jobs | PostgreSQL durable jobs, checkpoints and restart reconciliation | Planned requirement |
 | K-006 | Starlette test client emits a FastAPI/HTTPX deprecation warning | Test suite passes; dependency update is deferred to dependency review | Low |
-| K-007 | CSV import contract is limited to the initial flattened historical-fixture fields | JSON supports full approved contract examples; future richer CSV expansion requires contract review | Stage 2 limitation |
-| K-008 | Player-game-stat import is not yet exposed by the initial contract | Typed canonical table exists; player-stat ingestion is deferred until the approved richer contract is supplied | Stage 2 limitation |
+| K-007 | CSV import remains limited to flattened fixture fields unless JSON columns provide richer structures | JSON columns support periods, team statistics, player statistics and source IDs; broader CSV schema expansion requires contract review | Stage 2 limitation |
+| K-008 | Player-stat apply requires explicit available lineup evidence | Strict contract and database lineup FK reject unverified or unavailable membership | Resolved by Stage 2 remediation |
 
 Add new issues with severity, reproduction, affected version/stage, workaround, owner and verified resolution evidence.

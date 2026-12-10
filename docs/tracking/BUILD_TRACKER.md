@@ -1,14 +1,14 @@
 # Build tracker
 
-Last updated: 2026-12-08
+Last updated: 2026-12-10
 
-**Overall status:** Stage 0 accepted. Stage 1 accepted. Stage 2 plan complete; implementation not authorized.
+**Overall status:** Stage 0 accepted. Stage 1 accepted. Stage 2 remediation implemented and verified; external acceptance pending.
 
 | Stage | Scope | Status | Exit evidence |
 |---|---|---|---|
 | 0 | Documentation review, environment preflight and dependency verification | Accepted | Owner accepted the 2026-12-05 close-out report |
 | 1 | Nexus shell and platform essentials | Accepted | Documentation/tracking foundation, separate Compose stack, shell, five-soul registry, core integrity/health tests |
-| 2 | BLVCVision basketball data core | Implemented — external review pending | Migration, raw imports, canonical reconciliation, API, workspace and verification evidence recorded in the Stage 2 completion report |
+| 2 | BLVCVision basketball data core and remediation | Implemented / verified — external acceptance pending | Forward migration `20261210_0003`, R0 backup/restore, 76 backend tests, frontend checks, runtime smoke and remediation completion report |
 | 3 | Research automation and prompt correction | Not started | Manual/hybrid research and field-correction acceptance |
 | 4 | Basketball feature/statistical engines | Not started | Reproducible feature snapshots and tests |
 | 5 | ML/neural models and ensemble | Not started | Chronological model evaluation and calibrated forecast report |

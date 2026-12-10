@@ -43,3 +43,11 @@ Canonical basketball apply is protected by a backend-only local operator capabil
 - Missing or invalid authorization returns `401`/fail closed and cannot modify canonical records.
 - Apply audit records retain the dataset, action, available operator identity and time, never the supplied secret.
 - Preview and canonical reads remain separate and do not require the apply secret.
+
+## 10. Stage 2 remediation protected actions
+
+- Canonical apply, reconciliation approval/rejection and raw-orphan reconciliation require the same backend-only operator capability.
+- Authorization runs before a database transaction or canonical/staging mutation.
+- Missing configuration returns 503; missing or invalid credentials return 401.
+- Operator identity is recorded as `local-operator`; the supplied secret is never persisted or returned.
+- The frontend holds the secret in React memory and clears it after protected actions.
